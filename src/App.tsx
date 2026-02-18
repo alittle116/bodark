@@ -20,6 +20,9 @@ const AVG_LAST_FROST_DAY = 25;
 const AVG_FIRST_FROST_MONTH = 9;
 const AVG_FIRST_FROST_DAY = 26;
 const FRIDAY_DAY_INDEX = 5;
+const MANUAL_PREFIX = '🛠 ';
+const PLANT_AUTO_PREFIX = '🌱 ';
+const GENERAL_AUTO_PREFIX = '⏰ ';
 
 type AutoTaskDefinition = {
   key: string;
@@ -384,7 +387,18 @@ function getTaskWindowForSeason(
 }
 
 function formatTaskTitle(definition: AutoTaskDefinition): string {
-  return `${definition.plant}: ${definition.task}`;
+  if (definition.plant === 'General') {
+    return `${GENERAL_AUTO_PREFIX}${definition.task}`;
+  }
+  return `${PLANT_AUTO_PREFIX}${definition.plant}: ${definition.task}`;
+}
+
+function stripTaskPrefix(text: string): string {
+  return text.replace(/^[🛠🌱⏰]\s*/u, '');
+}
+
+function ensurePrefixed(text: string, prefix: string): string {
+  return text.startsWith(prefix) ? text : `${prefix}${text}`;
 }
 
 function getSoilTemperatureF(reading: SoilTemperatureReading | null): number | null {
@@ -416,7 +430,10 @@ function createDueAutoTasks(
     const stateKey = `${seasonYear}:${definition.key}`;
     const alreadyCreated = createdState[stateKey] === true;
     const taskTitle = formatTaskTitle(definition);
-    const taskExists = existingTodos.some((todo) => todo.text === taskTitle);
+    const normalizedTaskTitle = stripTaskPrefix(taskTitle);
+    const taskExists = existingTodos.some(
+      (todo) => stripTaskPrefix(todo.text) === normalizedTaskTitle
+    );
     const dueByDate = today >= earliestDate;
     const dueBySoil =
       definition.soilMinF !== undefined &&
@@ -536,6 +553,13 @@ function formatUpcomingRule(task: UpcomingTask): string {
   return dateRule + soilRule;
 }
 
+function formatUpcomingTitle(task: UpcomingTask): string {
+  if (task.plant === 'General') {
+    return `${GENERAL_AUTO_PREFIX}${task.task}`;
+  }
+  return `${PLANT_AUTO_PREFIX}${task.plant}: ${task.task}`;
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
@@ -604,7 +628,7 @@ export default function App() {
       ...reminders,
       {
         id: crypto.randomUUID(),
-        text: trimmed
+        text: ensurePrefixed(trimmed, MANUAL_PREFIX)
       }
     ];
 
@@ -646,7 +670,7 @@ export default function App() {
       ...todos,
       {
         id: crypto.randomUUID(),
-        text: reminder.text
+        text: ensurePrefixed(reminder.text, MANUAL_PREFIX)
       }
     ];
     setTodos(updatedTodos);
@@ -796,7 +820,7 @@ export default function App() {
           {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
           {reminders.map((reminder) => (
             <li key={reminder.id} className="reminder-item">
-              <span className="reminder-text">{reminder.text}</span>
+              <span className="reminder-text">{ensurePrefixed(reminder.text, MANUAL_PREFIX)}</span>
               <button
                 type="button"
                 className="reminder-promote"
@@ -817,7 +841,7 @@ export default function App() {
             <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
               <div>
                 <p className="upcoming-text">
-                  {task.plant}: {task.task}
+                  {formatUpcomingTitle(task)}
                 </p>
                 <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
               </div>
