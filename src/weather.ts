@@ -91,6 +91,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<OpenMeteoW
     daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max',
     forecast_days: '7',
     timezone: 'auto',
+    temperature_unit: 'fahrenheit',
     wind_speed_unit: 'mph'
   });
 
