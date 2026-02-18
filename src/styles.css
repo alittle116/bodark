@@ -62,6 +62,22 @@ body {
   box-shadow: 0 10px 20px rgba(16, 42, 31, 0.08);
 }
 
+.quick-glance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.quick-card {
+  padding: 0.75rem;
+}
+
+.quick-card h2 {
+  margin-bottom: 0.45rem;
+  font-size: 0.98rem;
+}
+
 h2 {
   margin-top: 0;
   margin-bottom: 0.8rem;
@@ -83,6 +99,19 @@ h2 {
 .target-date {
   margin: 0;
   font-size: 1rem;
+}
+
+.quick-card .count-label {
+  font-size: 0.82rem;
+}
+
+.quick-card .count-value {
+  margin: 0.2rem 0;
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+}
+
+.quick-card .target-date {
+  font-size: 0.78rem;
 }
 
 .todo-form {
@@ -143,6 +172,11 @@ h2 {
   margin-bottom: 0.8rem;
 }
 
+.quick-card .soil-form {
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
 .soil-form input {
   flex: 1;
   min-height: 3rem;
@@ -150,6 +184,13 @@ h2 {
   border: 1px solid #8ab59e;
   padding: 0 0.9rem;
   font-size: 1rem;
+}
+
+.quick-card .soil-form input {
+  min-height: 2.2rem;
+  border-radius: 0.65rem;
+  padding: 0 0.55rem;
+  font-size: 0.86rem;
 }
 
 .soil-form button {
@@ -163,11 +204,23 @@ h2 {
   font-weight: 700;
 }
 
+.quick-card .soil-form button {
+  min-height: 2.2rem;
+  padding: 0 0.6rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+}
+
 .soil-reading {
   border: 1px solid #b1ccb9;
   border-radius: 0.9rem;
   background: #f7fcf9;
   padding: 0.75rem;
+}
+
+.quick-card .soil-reading {
+  padding: 0.55rem;
+  border-radius: 0.75rem;
 }
 
 .soil-temp-value {
@@ -177,9 +230,18 @@ h2 {
   color: #153728;
 }
 
+.quick-card .soil-temp-value {
+  font-size: 1.2rem;
+}
+
 .soil-meta {
   margin: 0.3rem 0 0;
   color: #456f5a;
+}
+
+.quick-card .soil-meta {
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
 }
 
 .todo-list {

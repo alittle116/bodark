@@ -724,12 +724,43 @@ export default function App() {
         <h1>Bodark</h1>
       </header>
 
-      <section className="card frost-card" aria-label="Frost countdown widget">
-        <h2>Frost Countdown</h2>
-        <p className="count-label">{frost.label}</p>
-        <p className="count-value">{frost.daysUntil} days</p>
-        <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
-      </section>
+      <div className="quick-glance-grid" aria-label="Quick glance data">
+        <section className="card quick-card frost-card" aria-label="Frost countdown widget">
+          <h2>Frost Countdown</h2>
+          <p className="count-label">{frost.label}</p>
+          <p className="count-value">{frost.daysUntil} days</p>
+          <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
+        </section>
+
+        <section className="card quick-card soil-card" aria-label="Soil temperature tracker">
+          <h2>Soil Temperature</h2>
+
+          <form onSubmit={saveSoilTemperature} className="soil-form">
+            <label htmlFor="soil-temp-input" className="sr-only">
+              Soil temperature in Fahrenheit
+            </label>
+            <input
+              id="soil-temp-input"
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              value={soilInput}
+              onChange={(event) => setSoilInput(event.target.value)}
+              placeholder="Temp (F)"
+            />
+            <button type="submit">Save</button>
+          </form>
+
+          {soilReading ? (
+            <div className="soil-reading">
+              <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
+              <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
+            </div>
+          ) : (
+            <p className="empty">No soil temp yet.</p>
+          )}
+        </section>
+      </div>
 
       <section className="card todo-card" aria-label="Todo list">
         <h2>Tasks for {nearestFridayLabel}</h2>
@@ -767,35 +798,6 @@ export default function App() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="card soil-card" aria-label="Soil temperature tracker">
-        <h2>Soil Temperature</h2>
-
-        <form onSubmit={saveSoilTemperature} className="soil-form">
-          <label htmlFor="soil-temp-input" className="sr-only">
-            Soil temperature in Fahrenheit
-          </label>
-          <input
-            id="soil-temp-input"
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            value={soilInput}
-            onChange={(event) => setSoilInput(event.target.value)}
-            placeholder="Enter soil temp (F)"
-          />
-          <button type="submit">Save</button>
-        </form>
-
-        {soilReading ? (
-          <div className="soil-reading">
-            <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
-            <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
-          </div>
-        ) : (
-          <p className="empty">No soil temperature saved yet.</p>
-        )}
       </section>
 
       <section className="card reminders-card" aria-label="Reminders backlog">
