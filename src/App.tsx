@@ -261,7 +261,6 @@ function getDaysAgo(timestamp: string, todayInput = new Date()): number {
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
-  const [newTodo, setNewTodo] = useState('');
   const [newReminder, setNewReminder] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
@@ -273,6 +272,10 @@ export default function App() {
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
   const upcomingTasks = useMemo(() => getUpcomingTasks(currentDate), [currentDate]);
+  const nearestFridayLabel = useMemo(
+    () => formatDate(moveToNearestFriday(currentDate)),
+    [currentDate]
+  );
   const soilDaysAgo = useMemo(
     () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
     [soilReading, currentDate]
@@ -310,24 +313,6 @@ export default function App() {
       window.clearTimeout(timeoutId);
     };
   }, []);
-
-  const addTodo = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = newTodo.trim();
-    if (!trimmed) return;
-
-    const updated = [
-      ...todos,
-      {
-        id: crypto.randomUUID(),
-        text: trimmed
-      }
-    ];
-
-    setTodos(updated);
-    writeTodos(updated);
-    setNewTodo('');
-  };
 
   const addReminder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -441,59 +426,8 @@ export default function App() {
         <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
       </section>
 
-      <section className="card reminders-card" aria-label="Reminders backlog">
-        <h2>Reminders</h2>
-
-        <form onSubmit={addReminder} className="reminders-form">
-          <label htmlFor="reminder-input" className="sr-only">
-            Add reminder
-          </label>
-          <input
-            id="reminder-input"
-            type="text"
-            value={newReminder}
-            onChange={(event) => setNewReminder(event.target.value)}
-            placeholder="Add a reminder"
-            autoComplete="off"
-          />
-          <button type="submit">Add</button>
-        </form>
-
-        <ul className="reminders-list" aria-live="polite">
-          {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
-          {reminders.map((reminder) => (
-            <li key={reminder.id} className="reminder-item">
-              <span className="reminder-text">{reminder.text}</span>
-              <button
-                type="button"
-                className="reminder-promote"
-                aria-label={`Add ${reminder.text} to Garden Todo`}
-                onClick={() => promoteReminderToTodo(reminder.id)}
-              >
-                +
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="card todo-card" aria-label="Todo list">
-        <h2>Garden Todo</h2>
-
-        <form onSubmit={addTodo} className="todo-form">
-          <label htmlFor="todo-input" className="sr-only">
-            Add todo
-          </label>
-          <input
-            id="todo-input"
-            type="text"
-            value={newTodo}
-            onChange={(event) => setNewTodo(event.target.value)}
-            placeholder="Add a task"
-            autoComplete="off"
-          />
-          <button type="submit">Add</button>
-        </form>
+        <h2>Tasks for {nearestFridayLabel}</h2>
 
         <ul className="todo-list" aria-live="polite">
           {todos.length === 0 && <li className="empty">No tasks yet.</li>}
@@ -557,6 +491,42 @@ export default function App() {
         ) : (
           <p className="empty">No soil temperature saved yet.</p>
         )}
+      </section>
+
+      <section className="card reminders-card" aria-label="Reminders backlog">
+        <h2>Reminders</h2>
+
+        <form onSubmit={addReminder} className="reminders-form">
+          <label htmlFor="reminder-input" className="sr-only">
+            Add reminder
+          </label>
+          <input
+            id="reminder-input"
+            type="text"
+            value={newReminder}
+            onChange={(event) => setNewReminder(event.target.value)}
+            placeholder="Add a reminder"
+            autoComplete="off"
+          />
+          <button type="submit">Add</button>
+        </form>
+
+        <ul className="reminders-list" aria-live="polite">
+          {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
+          {reminders.map((reminder) => (
+            <li key={reminder.id} className="reminder-item">
+              <span className="reminder-text">{reminder.text}</span>
+              <button
+                type="button"
+                className="reminder-promote"
+                aria-label={`Add ${reminder.text} to Tasks list`}
+                onClick={() => promoteReminderToTodo(reminder.id)}
+              >
+                +
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="card upcoming-card" aria-label="Upcoming tasks">
