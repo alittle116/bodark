@@ -21,6 +21,10 @@ type AutoTaskDefinition = {
 };
 
 type AutoTaskState = Record<string, true>;
+type UpcomingTask = {
+  text: string;
+  dueDate: Date;
+};
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
   { key: 'before-4w-lay-silage-tarps', text: 'Lay silage tarps on new beds', offsetDays: -28 },
@@ -124,6 +128,26 @@ function createDueAutoTasks(existingTodos: Todo[], todayInput = new Date()): Tod
   return [...existingTodos, ...newTodos];
 }
 
+function getUpcomingTasks(todayInput = new Date()): UpcomingTask[] {
+  const today = startOfDay(todayInput);
+  const seasonYear = getSeasonYear(today);
+
+  const collectForSeason = (year: number): UpcomingTask[] => {
+    const lastFrostDate = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+    return AUTO_TASK_DEFINITIONS
+      .map((definition) => ({
+        text: definition.text,
+        dueDate: addDays(lastFrostDate, definition.offsetDays)
+      }))
+      .filter((task) => task.dueDate > today)
+      .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+  };
+
+  const thisSeason = collectForSeason(seasonYear);
+  if (thisSeason.length > 0) return thisSeason;
+  return collectForSeason(seasonYear + 1);
+}
+
 function getFrostTarget(todayInput = new Date()): { label: string; targetDate: Date; daysUntil: number } {
   const today = startOfDay(todayInput);
   const year = today.getFullYear();
@@ -166,6 +190,7 @@ export default function App() {
   const [updateReady, setUpdateReady] = useState(false);
 
   const frost = useMemo(() => getFrostTarget(), []);
+  const upcomingTasks = useMemo(() => getUpcomingTasks(), []);
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
@@ -304,6 +329,18 @@ export default function App() {
               >
                 <span>{todo.text}</span>
               </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card upcoming-card" aria-label="Upcoming tasks">
+        <h2>Upcoming Tasks</h2>
+        <ul className="upcoming-list">
+          {upcomingTasks.map((task) => (
+            <li key={`${task.text}-${task.dueDate.toISOString()}`} className="upcoming-item">
+              <span className="upcoming-text">{task.text}</span>
+              <span className="upcoming-date">{formatDate(task.dueDate)}</span>
             </li>
           ))}
         </ul>

@@ -142,6 +142,37 @@ h2 {
   background: #f7fcf9;
 }
 
+.upcoming-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.upcoming-item {
+  min-height: 3.2rem;
+  border: 1px solid #b1ccb9;
+  border-radius: 0.85rem;
+  background: #f7fcf9;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.upcoming-text {
+  font-size: 0.98rem;
+  color: #183627;
+}
+
+.upcoming-date {
+  font-size: 0.9rem;
+  color: #3f6a55;
+  white-space: nowrap;
+}
+
 .drag-handle,
 .todo-toggle {
   min-height: 2.8rem;
