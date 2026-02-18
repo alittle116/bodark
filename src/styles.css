@@ -1,5 +1,6 @@
 :root {
-  font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 
   /* Core Brand Palette (Balanced + Modern) */
   --core-primary: #2f7d32;
@@ -51,6 +52,11 @@ body.light {
 body {
   margin: 0;
   min-height: 100vh;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 500;
   color: var(--text);
   background: var(--bg);
 }
@@ -66,7 +72,9 @@ body {
 
 .app-header h1 {
   margin: 0;
-  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  font-size: clamp(1.375rem, 5vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
 .card {
@@ -80,7 +88,9 @@ body {
 h2 {
   margin-top: 0;
   margin-bottom: 0.8rem;
-  font-size: 1.2rem;
+  font-size: clamp(1.125rem, 4vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.2px;
   color: var(--text);
 }
 
@@ -127,12 +137,14 @@ h2 {
   margin: 0;
   font-size: 1rem;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .count-value {
   margin: 0.3rem 0;
-  font-size: clamp(2rem, 12vw, 3rem);
+  font-size: clamp(2.25rem, 8vw, 2.5rem);
   font-weight: 800;
+  letter-spacing: 0.5px;
   color: var(--text);
 }
 
@@ -140,6 +152,7 @@ h2 {
   margin: 0;
   font-size: 1rem;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .quick-card .count-label {
@@ -148,7 +161,7 @@ h2 {
 
 .quick-card .count-value {
   margin: 0.2rem 0;
-  font-size: clamp(1.35rem, 5vw, 1.9rem);
+  font-size: clamp(2.25rem, 7vw, 2.5rem);
 }
 
 .quick-card .target-date {
@@ -175,7 +188,7 @@ h2 {
   border-radius: 0.8rem;
   border: 1px solid var(--border);
   padding: 0 0.9rem;
-  font-size: 1rem;
+  font-size: 16px;
   background: var(--surface2);
   color: var(--text);
 }
@@ -189,15 +202,16 @@ h2 {
   min-height: 2.2rem;
   border-radius: 0.65rem;
   padding: 0 0.55rem;
-  font-size: 0.86rem;
+  font-size: 16px;
 }
 
 .btn-primary,
 .btn-secondary {
   border: 1px solid transparent;
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+  padding: 0.75rem 1rem;
 }
 
 .btn-primary {
@@ -211,17 +225,21 @@ h2 {
 .reminders-form button,
 .soil-form button {
   min-height: 3rem;
-  padding: 0 1rem;
   border-radius: 0.8rem;
   font-size: 1rem;
+}
+
+.update-banner button {
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
 }
 
 .quick-card .soil-form button {
   flex-shrink: 0;
   min-height: 2.2rem;
-  padding: 0 0.6rem;
+  padding: 0.75rem;
   border-radius: 0.65rem;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
 }
 
 .soil-reading {
@@ -248,11 +266,13 @@ h2 {
 .soil-meta {
   margin: 0.3rem 0 0;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .quick-card .soil-meta {
   margin-top: 0.2rem;
   font-size: 0.76rem;
+  font-weight: 400;
 }
 
 .todo-list,
@@ -314,18 +334,23 @@ h2 {
   margin: 0;
   font-size: 0.98rem;
   color: var(--text);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
 }
 
 .upcoming-rule {
   margin: 0.2rem 0 0;
   font-size: 0.84rem;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .upcoming-date {
   font-size: 0.9rem;
   color: var(--muted);
   white-space: nowrap;
+  font-weight: 400;
 }
 
 .drag-handle,
@@ -346,7 +371,10 @@ h2 {
 
 .todo-toggle {
   text-align: left;
-  padding: 0 0.7rem;
+  padding: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
 }
 
 .todo-item.dragging {
@@ -358,11 +386,13 @@ h2 {
   min-height: 2.8rem;
   border-radius: 0.7rem;
   font-size: 1.4rem;
+  padding: 0.75rem;
 }
 
 .empty {
   padding: 0.8rem;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .sr-only {
@@ -381,6 +411,7 @@ h2 {
   margin: auto 0 0;
   font-size: 0.86rem;
   color: var(--muted);
+  font-weight: 400;
   text-align: center;
   padding-bottom: 0.35rem;
 }
