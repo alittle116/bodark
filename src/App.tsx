@@ -20,6 +20,7 @@ type Reminder = {
   id: string;
   text: string;
 };
+type AppTab = 'dashboard' | 'reminders' | 'calendar';
 
 const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
@@ -570,6 +571,7 @@ export default function App() {
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
   const [newReminder, setNewReminder] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [updateReady, setUpdateReady] = useState(false);
   const [currentDate, setCurrentDate] = useState<Date>(() => startOfDay(new Date()));
   const [soilReading, setSoilReading] = useState<SoilTemperatureReading | null>(() =>
@@ -786,198 +788,230 @@ export default function App() {
         <h1>Bodark</h1>
       </header>
 
-      <div className="quick-glance-grid" aria-label="Quick glance data">
-        <section className="card quick-card frost-card" aria-label="Frost countdown widget">
-          <h2>Frost Countdown</h2>
-          <p className="count-label">{frost.label}</p>
-          <p className="count-value">{frost.daysUntil} days</p>
-          <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
-        </section>
+      <nav className="app-nav" aria-label="Main sections">
+        <button
+          type="button"
+          className={`app-nav-button ${activeTab === 'dashboard' ? 'active' : ''}`}
+          onClick={() => setActiveTab('dashboard')}
+        >
+          Dashboard
+        </button>
+        <button
+          type="button"
+          className={`app-nav-button ${activeTab === 'reminders' ? 'active' : ''}`}
+          onClick={() => setActiveTab('reminders')}
+        >
+          Reminders
+        </button>
+        <button
+          type="button"
+          className={`app-nav-button ${activeTab === 'calendar' ? 'active' : ''}`}
+          onClick={() => setActiveTab('calendar')}
+        >
+          Calendar
+        </button>
+      </nav>
 
-        <section className="card quick-card soil-card" aria-label="Soil temperature tracker">
-          <h2>Soil Temperature</h2>
+      {activeTab === 'dashboard' && (
+        <>
+          <div className="quick-glance-grid" aria-label="Quick glance data">
+            <section className="card quick-card frost-card" aria-label="Frost countdown widget">
+              <h2>Frost Countdown</h2>
+              <p className="count-label">{frost.label}</p>
+              <p className="count-value">{frost.daysUntil} days</p>
+              <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
+            </section>
 
-          <form onSubmit={saveSoilTemperature} className="soil-form">
-            <label htmlFor="soil-temp-input" className="sr-only">
-              Soil temperature in Fahrenheit
-            </label>
-            <input
-              id="soil-temp-input"
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              value={soilInput}
-              onChange={(event) => setSoilInput(event.target.value)}
-              placeholder="Temp (F)"
-            />
-            <button type="submit" className="btn-primary">Save</button>
-          </form>
+            <section className="card quick-card soil-card" aria-label="Soil temperature tracker">
+              <h2>Soil Temperature</h2>
 
-          {soilReading ? (
-            <div className="soil-reading badge">
-              <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
-              <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
+              <form onSubmit={saveSoilTemperature} className="soil-form">
+                <label htmlFor="soil-temp-input" className="sr-only">
+                  Soil temperature in Fahrenheit
+                </label>
+                <input
+                  id="soil-temp-input"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  value={soilInput}
+                  onChange={(event) => setSoilInput(event.target.value)}
+                  placeholder="Temp (F)"
+                />
+                <button type="submit" className="btn-primary">Save</button>
+              </form>
+
+              {soilReading ? (
+                <div className="soil-reading badge">
+                  <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
+                  <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
+                </div>
+              ) : (
+                <p className="empty">No soil temp yet.</p>
+              )}
+            </section>
+          </div>
+
+          <section className="card weather-card" aria-label="Weekend weather">
+            <div className="weather-header">
+              <h2>Weekend Weather</h2>
+              <button
+                type="button"
+                className="btn-secondary weather-refresh"
+                onClick={() => {
+                  void loadWeather(true);
+                }}
+              >
+                Refresh
+              </button>
             </div>
-          ) : (
-            <p className="empty">No soil temp yet.</p>
-          )}
-        </section>
-      </div>
 
-      <section className="card weather-card" aria-label="Weekend weather">
-        <div className="weather-header">
-          <h2>Weekend Weather</h2>
-          <button
-            type="button"
-            className="btn-secondary weather-refresh"
-            onClick={() => {
-              void loadWeather(true);
-            }}
-          >
-            Refresh
-          </button>
-        </div>
+            {weatherLoading && <p className="weather-status">Loading weather...</p>}
+            {weatherError && <p className="weather-status">{weatherError}</p>}
 
-        {weatherLoading && <p className="weather-status">Loading weather...</p>}
-        {weatherError && <p className="weather-status">{weatherError}</p>}
+            {weekendWeather ? (
+              <>
+                <ul className="weather-days">
+                  {weekendWeather.days.map((day) => (
+                    <li key={day.dateKey} className="weather-day badge">
+                      <p className="weather-day-title">
+                        {day.label} <span>{formatWeatherDate(day.dateKey)}</span>
+                      </p>
+                      <p className="weather-day-metrics">
+                        High/Low: {formatWeatherNumber(day.high, ' F')} / {formatWeatherNumber(day.low, ' F')}
+                      </p>
+                      <p className="weather-day-metrics">
+                        Precip: {formatWeatherNumber(day.precipProbabilityMax, '%')} chance,{' '}
+                        {formatWeatherNumber(day.precipSum, ' mm')}
+                      </p>
+                      <p className="weather-day-metrics">
+                        Peak gust: {formatWeatherNumber(day.peakWindGust, ' mph')}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
 
-        {weekendWeather ? (
-          <>
-            <ul className="weather-days">
-              {weekendWeather.days.map((day) => (
-                <li key={day.dateKey} className="weather-day badge">
-                  <p className="weather-day-title">
-                    {day.label} <span>{formatWeatherDate(day.dateKey)}</span>
+                <p className="weather-suggestion">
+                  Plan suggestion: {weekendWeather.suggestion}
+                </p>
+                {!weekendWeather.hasEnoughData && (
+                  <p className="weather-status">
+                    Forecast is partially available right now. Refresh again soon for full weekend detail.
                   </p>
-                  <p className="weather-day-metrics">
-                    High/Low: {formatWeatherNumber(day.high, ' F')} / {formatWeatherNumber(day.low, ' F')}
+                )}
+                {weatherCacheTime && (
+                  <p className="weather-updated">
+                    Updated: {new Date(weatherCacheTime).toLocaleString()}
                   </p>
-                  <p className="weather-day-metrics">
-                    Precip: {formatWeatherNumber(day.precipProbabilityMax, '%')} chance,{' '}
-                    {formatWeatherNumber(day.precipSum, ' mm')}
-                  </p>
-                  <p className="weather-day-metrics">
-                    Peak gust: {formatWeatherNumber(day.peakWindGust, ' mph')}
-                  </p>
+                )}
+              </>
+            ) : (
+              !weatherLoading && (
+                <p className="weather-status">
+                  Weekend weather is not available yet.
+                </p>
+              )
+            )}
+          </section>
+
+          <section className="card todo-card" aria-label="Weekend tasks">
+            <h2>Weekend Tasks for {nearestFridayLabel}</h2>
+
+            <ul className="todo-list" aria-live="polite">
+              {todos.length === 0 && <li className="empty">No tasks yet.</li>}
+              {todos.map((todo) => (
+                <li
+                  key={todo.id}
+                  data-todo-id={todo.id}
+                  className={`todo-item ${draggingId === todo.id ? 'dragging' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="drag-handle"
+                    aria-label={`Drag to reorder ${todo.text}`}
+                    onPointerDown={(event) => {
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      setDraggingId(todo.id);
+                    }}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={() => setDraggingId(null)}
+                    onPointerCancel={() => setDraggingId(null)}
+                  >
+                    ≡
+                  </button>
+
+                  <button
+                    type="button"
+                    className="todo-toggle"
+                    onClick={() => completeTodo(todo.id)}
+                  >
+                    <span>{todo.text}</span>
+                  </button>
                 </li>
               ))}
             </ul>
+          </section>
 
-            <p className="weather-suggestion">
-              Plan suggestion: {weekendWeather.suggestion}
-            </p>
-            {!weekendWeather.hasEnoughData && (
-              <p className="weather-status">
-                Forecast is partially available right now. Refresh again soon for full weekend detail.
-              </p>
-            )}
-            {weatherCacheTime && (
-              <p className="weather-updated">
-                Updated: {new Date(weatherCacheTime).toLocaleString()}
-              </p>
-            )}
-          </>
-        ) : (
-          !weatherLoading && (
-            <p className="weather-status">
-              Weekend weather is not available yet.
-            </p>
-          )
-        )}
-      </section>
+          <p className="app-version-footer">Version {APP_VERSION}</p>
+        </>
+      )}
 
-      <section className="card todo-card" aria-label="Todo list">
-        <h2>Tasks for {nearestFridayLabel}</h2>
+      {activeTab === 'reminders' && (
+        <section className="card reminders-card" aria-label="Reminders backlog">
+          <h2>Reminders</h2>
 
-        <ul className="todo-list" aria-live="polite">
-          {todos.length === 0 && <li className="empty">No tasks yet.</li>}
-          {todos.map((todo) => (
-            <li
-              key={todo.id}
-              data-todo-id={todo.id}
-              className={`todo-item ${draggingId === todo.id ? 'dragging' : ''}`}
-            >
-              <button
-                type="button"
-                className="drag-handle"
-                aria-label={`Drag to reorder ${todo.text}`}
-                onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  setDraggingId(todo.id);
-                }}
-                onPointerMove={onPointerMove}
-                onPointerUp={() => setDraggingId(null)}
-                onPointerCancel={() => setDraggingId(null)}
-              >
-                ≡
-              </button>
+          <form onSubmit={addReminder} className="reminders-form">
+            <label htmlFor="reminder-input" className="sr-only">
+              Add reminder
+            </label>
+            <input
+              id="reminder-input"
+              type="text"
+              value={newReminder}
+              onChange={(event) => setNewReminder(event.target.value)}
+              placeholder="Add a reminder"
+              autoComplete="off"
+            />
+            <button type="submit" className="btn-primary">Add</button>
+          </form>
 
-              <button
-                type="button"
-                className="todo-toggle"
-                onClick={() => completeTodo(todo.id)}
-              >
-                <span>{todo.text}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <ul className="reminders-list" aria-live="polite">
+            {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
+            {reminders.map((reminder) => (
+              <li key={reminder.id} className="reminder-item">
+                <span className="reminder-text">{ensurePrefixed(reminder.text, MANUAL_PREFIX)}</span>
+                <button
+                  type="button"
+                  className="reminder-promote btn-secondary"
+                  aria-label={`Add ${reminder.text} to Tasks list`}
+                  onClick={() => promoteReminderToTodo(reminder.id)}
+                >
+                  +
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <section className="card reminders-card" aria-label="Reminders backlog">
-        <h2>Reminders</h2>
-
-        <form onSubmit={addReminder} className="reminders-form">
-          <label htmlFor="reminder-input" className="sr-only">
-            Add reminder
-          </label>
-          <input
-            id="reminder-input"
-            type="text"
-            value={newReminder}
-            onChange={(event) => setNewReminder(event.target.value)}
-            placeholder="Add a reminder"
-            autoComplete="off"
-          />
-          <button type="submit" className="btn-primary">Add</button>
-        </form>
-
-        <ul className="reminders-list" aria-live="polite">
-          {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
-          {reminders.map((reminder) => (
-            <li key={reminder.id} className="reminder-item">
-              <span className="reminder-text">{ensurePrefixed(reminder.text, MANUAL_PREFIX)}</span>
-              <button
-                type="button"
-                className="reminder-promote btn-secondary"
-                aria-label={`Add ${reminder.text} to Tasks list`}
-                onClick={() => promoteReminderToTodo(reminder.id)}
-              >
-                +
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="card upcoming-card" aria-label="Upcoming tasks">
-        <h2>Upcoming Tasks</h2>
-        <ul className="upcoming-list">
-          {upcomingTasks.map((task) => (
-            <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
-              <div>
-                <p className="upcoming-text">
-                  {formatUpcomingTitle(task)}
-                </p>
-                <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
-              </div>
-              <span className="upcoming-date">{formatDate(task.dueDate)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p className="app-version-footer">Version {APP_VERSION}</p>
+      {activeTab === 'calendar' && (
+        <section className="card upcoming-card" aria-label="Upcoming tasks">
+          <h2>Upcoming Tasks</h2>
+          <ul className="upcoming-list">
+            {upcomingTasks.map((task) => (
+              <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
+                <div>
+                  <p className="upcoming-text">
+                    {formatUpcomingTitle(task)}
+                  </p>
+                  <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
+                </div>
+                <span className="upcoming-date">{formatDate(task.dueDate)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
