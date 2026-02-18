@@ -1,4 +1,5 @@
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpdate';
 import {
   DEFAULT_WEATHER_LAT,
@@ -20,7 +21,6 @@ type Reminder = {
   id: string;
   text: string;
 };
-type AppTab = 'dashboard' | 'reminders' | 'calendar';
 
 const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
@@ -566,12 +566,40 @@ function formatUpcomingTitle(task: UpcomingTask): string {
   return `${PLANT_AUTO_PREFIX}${task.plant}: ${task.task}`;
 }
 
+function HomeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 11.5L12 5l8 6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.5 10.5V19h11v-8.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 19v-4.5h4V19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ChecklistIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 7.5h10M8 12h10M8 16.5h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M4.5 7.5l1.5 1.5 2.2-2.2M4.5 12l1.5 1.5 2.2-2.2M4.5 16.5l1.5 1.5 2.2-2.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="5.5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 4v3M16 4v3M4 9.5h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16h.01M12 16h.01" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
   const [newReminder, setNewReminder] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [updateReady, setUpdateReady] = useState(false);
   const [currentDate, setCurrentDate] = useState<Date>(() => startOfDay(new Date()));
   const [soilReading, setSoilReading] = useState<SoilTemperatureReading | null>(() =>
@@ -582,6 +610,7 @@ export default function App() {
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
+  const location = useLocation();
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
   const upcomingTasks = useMemo(
@@ -596,6 +625,10 @@ export default function App() {
     () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
     [soilReading, currentDate]
   );
+  const activePath = location.pathname === '/' ? '/dashboard' : location.pathname;
+  const showDashboard = activePath !== '/reminders' && activePath !== '/calendar';
+  const showReminders = activePath === '/reminders';
+  const showCalendar = activePath === '/calendar';
   const weekendWeather: WeekendSummary | null = useMemo(
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
@@ -788,31 +821,7 @@ export default function App() {
         <h1>Bodark</h1>
       </header>
 
-      <nav className="app-nav" aria-label="Main sections">
-        <button
-          type="button"
-          className={`app-nav-button ${activeTab === 'dashboard' ? 'active' : ''}`}
-          onClick={() => setActiveTab('dashboard')}
-        >
-          Dashboard
-        </button>
-        <button
-          type="button"
-          className={`app-nav-button ${activeTab === 'reminders' ? 'active' : ''}`}
-          onClick={() => setActiveTab('reminders')}
-        >
-          Reminders
-        </button>
-        <button
-          type="button"
-          className={`app-nav-button ${activeTab === 'calendar' ? 'active' : ''}`}
-          onClick={() => setActiveTab('calendar')}
-        >
-          Calendar
-        </button>
-      </nav>
-
-      {activeTab === 'dashboard' && (
+      {showDashboard && (
         <>
           <div className="quick-glance-grid" aria-label="Quick glance data">
             <section className="card quick-card frost-card" aria-label="Frost countdown widget">
@@ -956,7 +965,7 @@ export default function App() {
         </>
       )}
 
-      {activeTab === 'reminders' && (
+      {showReminders && (
         <section className="card reminders-card" aria-label="Reminders backlog">
           <h2>Reminders</h2>
 
@@ -994,7 +1003,7 @@ export default function App() {
         </section>
       )}
 
-      {activeTab === 'calendar' && (
+      {showCalendar && (
         <section className="card upcoming-card" aria-label="Upcoming tasks">
           <h2>Upcoming Tasks</h2>
           <ul className="upcoming-list">
@@ -1012,6 +1021,23 @@ export default function App() {
           </ul>
         </section>
       )}
+
+      <div className="app-tabbar-shell">
+        <nav className="app-nav" aria-label="Main sections">
+          <NavLink to="/dashboard" aria-label="Dashboard tab" className={({ isActive }) => `app-nav-button ${isActive || activePath === '/dashboard' ? 'active' : ''}`}>
+            <span className="app-nav-icon"><HomeIcon /></span>
+            <span className="app-nav-label">Dashboard</span>
+          </NavLink>
+          <NavLink to="/reminders" aria-label="Reminders tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
+            <span className="app-nav-icon"><ChecklistIcon /></span>
+            <span className="app-nav-label">Reminders</span>
+          </NavLink>
+          <NavLink to="/calendar" aria-label="Calendar tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
+            <span className="app-nav-icon"><CalendarIcon /></span>
+            <span className="app-nav-label">Calendar</span>
+          </NavLink>
+        </nav>
+      </div>
     </main>
   );
 }
