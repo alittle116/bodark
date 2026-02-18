@@ -1,0 +1,17 @@
+{
+  "name": "Bodark App",
+  "short_name": "Bodark",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#dff1e6",
+  "theme_color": "#1b4332",
+  "description": "Frost countdown and garden todo tracker for Cincinnati, OH",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
