@@ -5,10 +5,15 @@ type Todo = {
   id: string;
   text: string;
 };
+type Reminder = {
+  id: string;
+  text: string;
+};
 
 const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
+const REMINDERS_KEY = 'bodark.reminders.v1';
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
 const AVG_LAST_FROST_DAY = 25;
@@ -66,6 +71,22 @@ function readTodos(): Todo[] {
 
 function writeTodos(todos: Todo[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+function readReminders(): Reminder[] {
+  try {
+    const raw = localStorage.getItem(REMINDERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Reminder[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) => typeof item.id === 'string' && typeof item.text === 'string');
+  } catch {
+    return [];
+  }
+}
+
+function writeReminders(reminders: Reminder[]): void {
+  localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
 }
 
 function readSoilTemperatureReading(): SoilTemperatureReading | null {
@@ -239,7 +260,9 @@ function getDaysAgo(timestamp: string, todayInput = new Date()): number {
 
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
+  const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
   const [newTodo, setNewTodo] = useState('');
+  const [newReminder, setNewReminder] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
   const [currentDate, setCurrentDate] = useState<Date>(() => startOfDay(new Date()));
@@ -306,6 +329,24 @@ export default function App() {
     setNewTodo('');
   };
 
+  const addReminder = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = newReminder.trim();
+    if (!trimmed) return;
+
+    const updated = [
+      ...reminders,
+      {
+        id: crypto.randomUUID(),
+        text: trimmed
+      }
+    ];
+
+    setReminders(updated);
+    writeReminders(updated);
+    setNewReminder('');
+  };
+
   const saveSoilTemperature = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = Number.parseFloat(soilInput);
@@ -325,6 +366,25 @@ export default function App() {
     const updated = todos.filter((item) => item.id !== id);
     setTodos(updated);
     writeTodos(updated);
+  };
+
+  const promoteReminderToTodo = (id: string) => {
+    const reminder = reminders.find((item) => item.id === id);
+    if (!reminder) return;
+
+    const updatedReminders = reminders.filter((item) => item.id !== id);
+    setReminders(updatedReminders);
+    writeReminders(updatedReminders);
+
+    const updatedTodos = [
+      ...todos,
+      {
+        id: crypto.randomUUID(),
+        text: reminder.text
+      }
+    ];
+    setTodos(updatedTodos);
+    writeTodos(updatedTodos);
   };
 
   const moveTodo = (fromId: string, toId: string) => {
@@ -379,6 +439,42 @@ export default function App() {
         <p className="count-label">{frost.label}</p>
         <p className="count-value">{frost.daysUntil} days</p>
         <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
+      </section>
+
+      <section className="card reminders-card" aria-label="Reminders backlog">
+        <h2>Reminders</h2>
+
+        <form onSubmit={addReminder} className="reminders-form">
+          <label htmlFor="reminder-input" className="sr-only">
+            Add reminder
+          </label>
+          <input
+            id="reminder-input"
+            type="text"
+            value={newReminder}
+            onChange={(event) => setNewReminder(event.target.value)}
+            placeholder="Add a reminder"
+            autoComplete="off"
+          />
+          <button type="submit">Add</button>
+        </form>
+
+        <ul className="reminders-list" aria-live="polite">
+          {reminders.length === 0 && <li className="empty">No reminders yet.</li>}
+          {reminders.map((reminder) => (
+            <li key={reminder.id} className="reminder-item">
+              <span className="reminder-text">{reminder.text}</span>
+              <button
+                type="button"
+                className="reminder-promote"
+                aria-label={`Add ${reminder.text} to Garden Todo`}
+                onClick={() => promoteReminderToTodo(reminder.id)}
+              >
+                +
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="card todo-card" aria-label="Todo list">

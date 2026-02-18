@@ -91,6 +91,32 @@ h2 {
   margin-bottom: 0.8rem;
 }
 
+.reminders-form {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.reminders-form input {
+  flex: 1;
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  border: 1px solid #8ab59e;
+  padding: 0 0.9rem;
+  font-size: 1rem;
+}
+
+.reminders-form button {
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 0.8rem;
+  background: #2f7d56;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .todo-form input {
   flex: 1;
   min-height: 3rem;
@@ -174,6 +200,41 @@ h2 {
   border-radius: 0.9rem;
   padding: 0.35rem;
   background: #f7fcf9;
+}
+
+.reminders-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.reminder-item {
+  min-height: 3.2rem;
+  border: 1px solid #b1ccb9;
+  border-radius: 0.85rem;
+  background: #f7fcf9;
+  padding: 0.4rem 0.45rem 0.4rem 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reminder-text {
+  font-size: 0.98rem;
+  color: #183627;
+}
+
+.reminder-promote {
+  min-height: 2.8rem;
+  border: none;
+  border-radius: 0.7rem;
+  background: #2f7d56;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
 }
 
 .upcoming-list {
