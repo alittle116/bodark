@@ -79,30 +79,6 @@ const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
     earliestOffsetDays: -7
   },
   {
-    key: 'on-last-frost-transplant-brassicas',
-    plant: 'General',
-    task: 'Transplant brassicas',
-    earliestOffsetDays: 0
-  },
-  {
-    key: 'after-1w-transplant-tomatoes-general',
-    plant: 'General',
-    task: 'Transplant tomatoes',
-    earliestOffsetDays: 7
-  },
-  {
-    key: 'after-1w-transplant-peppers-general',
-    plant: 'General',
-    task: 'Transplant peppers',
-    earliestOffsetDays: 7
-  },
-  {
-    key: 'after-1w-transplant-zucchini-general',
-    plant: 'General',
-    task: 'Transplant zucchini',
-    earliestOffsetDays: 7
-  },
-  {
     key: 'tomato-start-indoors',
     plant: 'Tomato',
     task: 'Start indoors',
