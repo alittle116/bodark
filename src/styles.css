@@ -1,7 +1,47 @@
 :root {
   font-family: 'Avenir Next', 'Segoe UI', sans-serif;
-  color: #102a1f;
-  background: linear-gradient(180deg, #f1f8f3 0%, #dff1e6 55%, #cde8d8 100%);
+
+  /* Core Brand Palette (Balanced + Modern) */
+  --core-primary: #2f7d32;
+  --core-secondary: #6fbf73;
+  --core-info: #2c7da0;
+  --core-highlight: #f4b400;
+  --core-earth: #8d6e63;
+  --core-bg-light: #f5f7f2;
+  --core-bg-dark: #1b2a1e;
+
+  /* Semantic Tokens (dark by default) */
+  --bg: var(--core-bg-dark);
+  --surface: #243429;
+  --surface2: #2d4032;
+  --text: #eef5ef;
+  --muted: #b2c6b7;
+  --border: #3f5947;
+  --primary: var(--core-primary);
+  --primary2: var(--core-secondary);
+  --info: var(--core-info);
+  --highlight: var(--core-highlight);
+  --earth: var(--core-earth);
+  --danger: #d46a6a;
+  --on-accent: #f5f7f2;
+  --shadow: 0 10px 20px rgb(0 0 0 / 0.24);
+}
+
+body.light {
+  --bg: var(--core-bg-light);
+  --surface: #ffffff;
+  --surface2: #edf2ea;
+  --text: #18251b;
+  --muted: #4f6655;
+  --border: #bfd1c1;
+  --primary: var(--core-primary);
+  --primary2: var(--core-secondary);
+  --info: var(--core-info);
+  --highlight: var(--core-highlight);
+  --earth: var(--core-earth);
+  --danger: #b94c4c;
+  --on-accent: #f5f7f2;
+  --shadow: 0 10px 20px rgb(14 36 22 / 0.1);
 }
 
 * {
@@ -11,6 +51,8 @@
 body {
   margin: 0;
   min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
 }
 
 .app-shell {
@@ -22,33 +64,6 @@ body {
   gap: 1rem;
 }
 
-.update-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  border: 1px solid #7db395;
-  background: #edf8f1;
-  border-radius: 0.9rem;
-  padding: 0.75rem;
-}
-
-.update-banner p {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #214b39;
-}
-
-.update-banner button {
-  min-height: 2.6rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 0.7rem;
-  border: none;
-  background: #1f6e49;
-  color: #fff;
-  font-weight: 700;
-}
-
 .app-header h1 {
   margin: 0;
   font-size: clamp(1.8rem, 7vw, 2.4rem);
@@ -57,9 +72,36 @@ body {
 .card {
   border-radius: 1rem;
   padding: 1rem;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid #b7d5c1;
-  box-shadow: 0 10px 20px rgba(16, 42, 31, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  margin-top: 0;
+  margin-bottom: 0.8rem;
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-radius: 0.9rem;
+  padding: 0.75rem;
+}
+
+.badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+
+.update-banner p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
 }
 
 .quick-glance-grid {
@@ -81,27 +123,23 @@ body {
   font-size: 0.98rem;
 }
 
-h2 {
-  margin-top: 0;
-  margin-bottom: 0.8rem;
-  font-size: 1.2rem;
-}
-
 .count-label {
   margin: 0;
   font-size: 1rem;
-  color: #2c5945;
+  color: var(--muted);
 }
 
 .count-value {
   margin: 0.3rem 0;
   font-size: clamp(2rem, 12vw, 3rem);
   font-weight: 800;
+  color: var(--text);
 }
 
 .target-date {
   margin: 0;
   font-size: 1rem;
+  color: var(--muted);
 }
 
 .quick-card .count-label {
@@ -117,58 +155,7 @@ h2 {
   font-size: 0.78rem;
 }
 
-.todo-form {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 0.8rem;
-}
-
-.reminders-form {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 0.8rem;
-}
-
-.reminders-form input {
-  flex: 1;
-  min-height: 3rem;
-  border-radius: 0.8rem;
-  border: 1px solid #8ab59e;
-  padding: 0 0.9rem;
-  font-size: 1rem;
-}
-
-.reminders-form button {
-  min-height: 3rem;
-  padding: 0 1rem;
-  border: none;
-  border-radius: 0.8rem;
-  background: #2f7d56;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.todo-form input {
-  flex: 1;
-  min-height: 3rem;
-  border-radius: 0.8rem;
-  border: 1px solid #8ab59e;
-  padding: 0 0.9rem;
-  font-size: 1rem;
-}
-
-.todo-form button {
-  min-height: 3rem;
-  padding: 0 1rem;
-  border: none;
-  border-radius: 0.8rem;
-  background: #2f7d56;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
+.reminders-form,
 .soil-form {
   display: flex;
   gap: 0.6rem;
@@ -180,14 +167,22 @@ h2 {
   margin-bottom: 0.45rem;
 }
 
+.reminders-form input,
 .soil-form input {
   flex: 1;
   min-width: 0;
   min-height: 3rem;
   border-radius: 0.8rem;
-  border: 1px solid #8ab59e;
+  border: 1px solid var(--border);
   padding: 0 0.9rem;
   font-size: 1rem;
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.reminders-form input::placeholder,
+.soil-form input::placeholder {
+  color: var(--muted);
 }
 
 .quick-card .soil-form input {
@@ -197,15 +192,28 @@ h2 {
   font-size: 0.86rem;
 }
 
+.btn-primary,
+.btn-secondary {
+  border: 1px solid transparent;
+  color: var(--on-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--primary);
+}
+
+.btn-secondary {
+  background: var(--info);
+}
+
+.reminders-form button,
 .soil-form button {
   min-height: 3rem;
   padding: 0 1rem;
-  border: none;
   border-radius: 0.8rem;
-  background: #2f7d56;
-  color: #fff;
   font-size: 1rem;
-  font-weight: 700;
 }
 
 .quick-card .soil-form button {
@@ -217,9 +225,7 @@ h2 {
 }
 
 .soil-reading {
-  border: 1px solid #b1ccb9;
   border-radius: 0.9rem;
-  background: #f7fcf9;
   padding: 0.75rem;
 }
 
@@ -232,7 +238,7 @@ h2 {
   margin: 0;
   font-size: 1.6rem;
   font-weight: 800;
-  color: #153728;
+  color: var(--text);
 }
 
 .quick-card .soil-temp-value {
@@ -241,7 +247,7 @@ h2 {
 
 .soil-meta {
   margin: 0.3rem 0 0;
-  color: #456f5a;
+  color: var(--muted);
 }
 
 .quick-card .soil-meta {
@@ -249,12 +255,22 @@ h2 {
   font-size: 0.76rem;
 }
 
-.todo-list {
+.todo-list,
+.reminders-list,
+.upcoming-list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
+}
+
+.todo-list,
+.reminders-list {
   gap: 0.6rem;
+}
+
+.upcoming-list {
+  gap: 0.55rem;
 }
 
 .todo-item {
@@ -263,25 +279,17 @@ h2 {
   align-items: center;
   gap: 0.5rem;
   min-height: 3.4rem;
-  border: 1px solid #b1ccb9;
+  border: 1px solid var(--border);
   border-radius: 0.9rem;
   padding: 0.35rem;
-  background: #f7fcf9;
-}
-
-.reminders-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.6rem;
+  background: var(--surface2);
 }
 
 .reminder-item {
   min-height: 3.2rem;
-  border: 1px solid #b1ccb9;
+  border: 1px solid var(--border);
   border-radius: 0.85rem;
-  background: #f7fcf9;
+  background: var(--surface2);
   padding: 0.4rem 0.45rem 0.4rem 0.75rem;
   display: grid;
   grid-template-columns: 1fr 3rem;
@@ -289,34 +297,11 @@ h2 {
   gap: 0.5rem;
 }
 
-.reminder-text {
-  font-size: 0.98rem;
-  color: #183627;
-}
-
-.reminder-promote {
-  min-height: 2.8rem;
-  border: none;
-  border-radius: 0.7rem;
-  background: #2f7d56;
-  color: #fff;
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.upcoming-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.55rem;
-}
-
 .upcoming-item {
   min-height: 3.2rem;
-  border: 1px solid #b1ccb9;
+  border: 1px solid var(--border);
   border-radius: 0.85rem;
-  background: #f7fcf9;
+  background: var(--surface2);
   padding: 0.65rem 0.8rem;
   display: flex;
   align-items: center;
@@ -324,21 +309,22 @@ h2 {
   gap: 0.6rem;
 }
 
+.reminder-text,
 .upcoming-text {
   margin: 0;
   font-size: 0.98rem;
-  color: #183627;
+  color: var(--text);
 }
 
 .upcoming-rule {
   margin: 0.2rem 0 0;
   font-size: 0.84rem;
-  color: #4a715d;
+  color: var(--muted);
 }
 
 .upcoming-date {
   font-size: 0.9rem;
-  color: #3f6a55;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -349,11 +335,12 @@ h2 {
   border: none;
   background: transparent;
   font-size: 1rem;
+  color: var(--text);
 }
 
 .drag-handle {
   font-size: 1.5rem;
-  color: #2c5945;
+  color: var(--primary2);
   touch-action: none;
 }
 
@@ -362,19 +349,20 @@ h2 {
   padding: 0 0.7rem;
 }
 
-.todo-item.done .todo-toggle span {
-  text-decoration: line-through;
-  opacity: 0.7;
-}
-
 .todo-item.dragging {
   border-style: dashed;
-  background: #e9f6ee;
+  background: var(--surface);
+}
+
+.reminder-promote {
+  min-height: 2.8rem;
+  border-radius: 0.7rem;
+  font-size: 1.4rem;
 }
 
 .empty {
   padding: 0.8rem;
-  color: #557a67;
+  color: var(--muted);
 }
 
 .sr-only {
@@ -392,9 +380,15 @@ h2 {
 .app-version-footer {
   margin: auto 0 0;
   font-size: 0.86rem;
-  color: #446a57;
+  color: var(--muted);
   text-align: center;
   padding-bottom: 0.35rem;
+}
+
+@media (max-width: 420px) {
+  .quick-glance-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 720px) {

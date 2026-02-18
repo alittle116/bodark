@@ -683,10 +683,11 @@ export default function App() {
   return (
     <main className="app-shell">
       {updateReady && (
-        <section className="update-banner" role="status" aria-live="polite">
+        <section className="update-banner badge" role="status" aria-live="polite">
           <p>A new version is ready.</p>
           <button
             type="button"
+            className="btn-secondary"
             onClick={() => {
               void activateServiceWorkerUpdate();
             }}
@@ -724,11 +725,11 @@ export default function App() {
               onChange={(event) => setSoilInput(event.target.value)}
               placeholder="Temp (F)"
             />
-            <button type="submit">Save</button>
+            <button type="submit" className="btn-primary">Save</button>
           </form>
 
           {soilReading ? (
-            <div className="soil-reading">
+            <div className="soil-reading badge">
               <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
               <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
             </div>
@@ -791,7 +792,7 @@ export default function App() {
             placeholder="Add a reminder"
             autoComplete="off"
           />
-          <button type="submit">Add</button>
+          <button type="submit" className="btn-primary">Add</button>
         </form>
 
         <ul className="reminders-list" aria-live="polite">
@@ -801,7 +802,7 @@ export default function App() {
               <span className="reminder-text">{ensurePrefixed(reminder.text, MANUAL_PREFIX)}</span>
               <button
                 type="button"
-                className="reminder-promote"
+                className="reminder-promote btn-secondary"
                 aria-label={`Add ${reminder.text} to Tasks list`}
                 onClick={() => promoteReminderToTodo(reminder.id)}
               >
