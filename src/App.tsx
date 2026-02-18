@@ -7,7 +7,40 @@ type Todo = {
 };
 
 const STORAGE_KEY = 'bodark.todos.v1';
+const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const APP_VERSION = __APP_VERSION__;
+const AVG_LAST_FROST_MONTH = 3;
+const AVG_LAST_FROST_DAY = 25;
+const AVG_FIRST_FROST_MONTH = 9;
+const AVG_FIRST_FROST_DAY = 26;
+
+type AutoTaskDefinition = {
+  key: string;
+  text: string;
+  offsetDays: number;
+};
+
+type AutoTaskState = Record<string, true>;
+
+const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
+  { key: 'before-4w-lay-silage-tarps', text: 'Lay silage tarps on new beds', offsetDays: -28 },
+  {
+    key: 'before-3w-apply-compost',
+    text: 'Apply compost to uncovered beds',
+    offsetDays: -21
+  },
+  {
+    key: 'before-2w-install-trellises',
+    text: 'Install trellises (before planting)',
+    offsetDays: -14
+  },
+  { key: 'before-1w-remove-tarps', text: 'Remove tarps', offsetDays: -7 },
+  { key: 'before-1w-top-dress-compost', text: 'Top-dress compost', offsetDays: -7 },
+  { key: 'on-last-frost-transplant-brassicas', text: 'Transplant brassicas', offsetDays: 0 },
+  { key: 'after-1w-transplant-tomatoes', text: 'Transplant tomatoes', offsetDays: 7 },
+  { key: 'after-1w-transplant-peppers', text: 'Transplant peppers', offsetDays: 7 },
+  { key: 'after-1w-transplant-zucchini', text: 'Transplant zucchini', offsetDays: 7 }
+];
 
 function readTodos(): Todo[] {
   try {
@@ -25,12 +58,78 @@ function writeTodos(todos: Todo[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
+function readAutoTaskState(): AutoTaskState {
+  try {
+    const raw = localStorage.getItem(AUTO_TASKS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as AutoTaskState;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function writeAutoTaskState(state: AutoTaskState): void {
+  localStorage.setItem(AUTO_TASKS_KEY, JSON.stringify(state));
+}
+
+function startOfDay(dateInput: Date): Date {
+  return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+}
+
+function addDays(dateInput: Date, days: number): Date {
+  const date = new Date(dateInput);
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
+function getSeasonYear(today: Date): number {
+  const currentYear = today.getFullYear();
+  const firstFrostThisYear = new Date(currentYear, AVG_FIRST_FROST_MONTH, AVG_FIRST_FROST_DAY);
+  return today >= firstFrostThisYear ? currentYear + 1 : currentYear;
+}
+
+function createDueAutoTasks(existingTodos: Todo[], todayInput = new Date()): Todo[] {
+  const today = startOfDay(todayInput);
+  const seasonYear = getSeasonYear(today);
+  const lastFrostDate = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+  const createdState = readAutoTaskState();
+
+  const newTodos: Todo[] = [];
+  const nextCreatedState: AutoTaskState = { ...createdState };
+
+  for (const definition of AUTO_TASK_DEFINITIONS) {
+    const dueDate = addDays(lastFrostDate, definition.offsetDays);
+    const stateKey = `${seasonYear}:${definition.key}`;
+    const alreadyCreated = createdState[stateKey] === true;
+    const taskExists = existingTodos.some((todo) => todo.text === definition.text);
+
+    if (!alreadyCreated && today >= dueDate && !taskExists) {
+      newTodos.push({
+        id: crypto.randomUUID(),
+        text: definition.text
+      });
+      nextCreatedState[stateKey] = true;
+    } else if (!alreadyCreated && taskExists) {
+      nextCreatedState[stateKey] = true;
+    }
+  }
+
+  if (Object.keys(nextCreatedState).length !== Object.keys(createdState).length) {
+    writeAutoTaskState(nextCreatedState);
+  }
+
+  if (newTodos.length === 0) return existingTodos;
+  return [...existingTodos, ...newTodos];
+}
+
 function getFrostTarget(todayInput = new Date()): { label: string; targetDate: Date; daysUntil: number } {
-  const today = new Date(todayInput.getFullYear(), todayInput.getMonth(), todayInput.getDate());
+  const today = startOfDay(todayInput);
   const year = today.getFullYear();
 
-  const avgLastFrost = new Date(year, 3, 25);
-  const avgFirstFrost = new Date(year, 9, 26);
+  const avgLastFrost = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+  const avgFirstFrost = new Date(year, AVG_FIRST_FROST_MONTH, AVG_FIRST_FROST_DAY);
 
   let targetDate: Date;
   let label: string;
@@ -69,6 +168,13 @@ export default function App() {
   const frost = useMemo(() => getFrostTarget(), []);
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
+  useEffect(() => {
+    const updated = createDueAutoTasks(todos);
+    if (updated !== todos) {
+      setTodos(updated);
+      writeTodos(updated);
+    }
+  }, []);
 
   const addTodo = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
