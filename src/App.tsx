@@ -242,25 +242,50 @@ export default function App() {
   const [newTodo, setNewTodo] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
+  const [currentDate, setCurrentDate] = useState<Date>(() => startOfDay(new Date()));
   const [soilReading, setSoilReading] = useState<SoilTemperatureReading | null>(() =>
     readSoilTemperatureReading()
   );
   const [soilInput, setSoilInput] = useState('');
 
-  const frost = useMemo(() => getFrostTarget(), []);
-  const upcomingTasks = useMemo(() => getUpcomingTasks(), []);
+  const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
+  const upcomingTasks = useMemo(() => getUpcomingTasks(currentDate), [currentDate]);
   const soilDaysAgo = useMemo(
-    () => (soilReading ? getDaysAgo(soilReading.recordedAt) : null),
-    [soilReading]
+    () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
+    [soilReading, currentDate]
   );
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
-    const updated = createDueAutoTasks(todos);
-    if (updated !== todos) {
-      setTodos(updated);
-      writeTodos(updated);
-    }
+    setTodos((currentTodos) => {
+      const updated = createDueAutoTasks(currentTodos, currentDate);
+      if (updated !== currentTodos) {
+        writeTodos(updated);
+        return updated;
+      }
+      return currentTodos;
+    });
+  }, [currentDate]);
+
+  useEffect(() => {
+    let timeoutId: number;
+
+    const scheduleMidnightCheck = () => {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const delayMs = nextMidnight.getTime() - now.getTime() + 1000;
+
+      timeoutId = window.setTimeout(() => {
+        setCurrentDate(startOfDay(new Date()));
+        scheduleMidnightCheck();
+      }, delayMs);
+    };
+
+    scheduleMidnightCheck();
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
   }, []);
 
   const addTodo = (event: FormEvent<HTMLFormElement>) => {
