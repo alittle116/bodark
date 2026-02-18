@@ -346,9 +346,7 @@ export default function App() {
       )}
 
       <header className="app-header">
-        <h1>Bodark App</h1>
-        <p className="subtitle">Cincinnati, OH planting tracker</p>
-        <p className="version">Version {APP_VERSION}</p>
+        <h1>Bodark</h1>
       </header>
 
       <section className="card frost-card" aria-label="Frost countdown widget">
@@ -411,18 +409,6 @@ export default function App() {
         </ul>
       </section>
 
-      <section className="card upcoming-card" aria-label="Upcoming tasks">
-        <h2>Upcoming Tasks</h2>
-        <ul className="upcoming-list">
-          {upcomingTasks.map((task) => (
-            <li key={`${task.text}-${task.dueDate.toISOString()}`} className="upcoming-item">
-              <span className="upcoming-text">{task.text}</span>
-              <span className="upcoming-date">{formatDate(task.dueDate)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="card soil-card" aria-label="Soil temperature tracker">
         <h2>Soil Temperature</h2>
 
@@ -451,6 +437,20 @@ export default function App() {
           <p className="empty">No soil temperature saved yet.</p>
         )}
       </section>
+
+      <section className="card upcoming-card" aria-label="Upcoming tasks">
+        <h2>Upcoming Tasks</h2>
+        <ul className="upcoming-list">
+          {upcomingTasks.map((task) => (
+            <li key={`${task.text}-${task.dueDate.toISOString()}`} className="upcoming-item">
+              <span className="upcoming-text">{task.text}</span>
+              <span className="upcoming-date">{formatDate(task.dueDate)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="app-version-footer">Version {APP_VERSION}</p>
     </main>
   );
 }

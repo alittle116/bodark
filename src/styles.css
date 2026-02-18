@@ -15,6 +15,7 @@ body {
 
 .app-shell {
   max-width: 42rem;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 1rem;
   display: grid;
@@ -51,18 +52,6 @@ body {
 .app-header h1 {
   margin: 0;
   font-size: clamp(1.8rem, 7vw, 2.4rem);
-}
-
-.subtitle {
-  margin: 0.4rem 0 0;
-  font-size: 1rem;
-  color: #345c4a;
-}
-
-.version {
-  margin: 0.2rem 0 0;
-  font-size: 0.86rem;
-  color: #446a57;
 }
 
 .card {
@@ -263,6 +252,14 @@ h2 {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.app-version-footer {
+  margin: auto 0 0;
+  font-size: 0.86rem;
+  color: #446a57;
+  text-align: center;
+  padding-bottom: 0.35rem;
 }
 
 @media (min-width: 720px) {
