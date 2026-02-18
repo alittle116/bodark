@@ -59,6 +59,12 @@ body {
   color: #345c4a;
 }
 
+.version {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: #446a57;
+}
+
 .card {
   border-radius: 1rem;
   padding: 1rem;

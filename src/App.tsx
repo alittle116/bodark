@@ -7,6 +7,7 @@ type Todo = {
 };
 
 const STORAGE_KEY = 'bodark.todos.v1';
+const APP_VERSION = __APP_VERSION__;
 
 function readTodos(): Todo[] {
   try {
@@ -139,6 +140,7 @@ export default function App() {
       <header className="app-header">
         <h1>Bodark App</h1>
         <p className="subtitle">Cincinnati, OH planting tracker</p>
+        <p className="version">Version {APP_VERSION}</p>
       </header>
 
       <section className="card frost-card" aria-label="Frost countdown widget">
