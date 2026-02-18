@@ -1,4 +1,5 @@
-import { FormEvent, PointerEvent, useMemo, useState } from 'react';
+import { FormEvent, PointerEvent, useEffect, useMemo, useState } from 'react';
+import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpdate';
 
 type Todo = {
   id: string;
@@ -63,8 +64,11 @@ export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [newTodo, setNewTodo] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [updateReady, setUpdateReady] = useState(false);
 
   const frost = useMemo(() => getFrostTarget(), []);
+
+  useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
 
   const addTodo = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -122,6 +126,20 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      {updateReady && (
+        <section className="update-banner" role="status" aria-live="polite">
+          <p>A new version is ready.</p>
+          <button
+            type="button"
+            onClick={() => {
+              void activateServiceWorkerUpdate();
+            }}
+          >
+            Update now
+          </button>
+        </section>
+      )}
+
       <header className="app-header">
         <h1>Bodark App</h1>
         <p className="subtitle">Cincinnati, OH planting tracker</p>
