@@ -122,6 +122,51 @@ h2 {
   font-weight: 700;
 }
 
+.soil-form {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.soil-form input {
+  flex: 1;
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  border: 1px solid #8ab59e;
+  padding: 0 0.9rem;
+  font-size: 1rem;
+}
+
+.soil-form button {
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 0.8rem;
+  background: #2f7d56;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.soil-reading {
+  border: 1px solid #b1ccb9;
+  border-radius: 0.9rem;
+  background: #f7fcf9;
+  padding: 0.75rem;
+}
+
+.soil-temp-value {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #153728;
+}
+
+.soil-meta {
+  margin: 0.3rem 0 0;
+  color: #456f5a;
+}
+
 .todo-list {
   list-style: none;
   padding: 0;

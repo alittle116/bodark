@@ -8,6 +8,7 @@ type Todo = {
 
 const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
+const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
 const AVG_LAST_FROST_DAY = 25;
@@ -25,6 +26,10 @@ type AutoTaskState = Record<string, true>;
 type UpcomingTask = {
   text: string;
   dueDate: Date;
+};
+type SoilTemperatureReading = {
+  temperatureF: number;
+  recordedAt: string;
 };
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
@@ -61,6 +66,29 @@ function readTodos(): Todo[] {
 
 function writeTodos(todos: Todo[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+function readSoilTemperatureReading(): SoilTemperatureReading | null {
+  try {
+    const raw = localStorage.getItem(SOIL_TEMP_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SoilTemperatureReading;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof parsed.temperatureF !== 'number' ||
+      typeof parsed.recordedAt !== 'string'
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSoilTemperatureReading(reading: SoilTemperatureReading): void {
+  localStorage.setItem(SOIL_TEMP_KEY, JSON.stringify(reading));
 }
 
 function readAutoTaskState(): AutoTaskState {
@@ -199,14 +227,32 @@ function formatDate(date: Date): string {
   }).format(date);
 }
 
+function getDaysAgo(timestamp: string, todayInput = new Date()): number {
+  const recordedDate = new Date(timestamp);
+  if (Number.isNaN(recordedDate.getTime())) return 0;
+  const today = startOfDay(todayInput);
+  const recordedDay = startOfDay(recordedDate);
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const days = Math.floor((today.getTime() - recordedDay.getTime()) / msPerDay);
+  return Math.max(0, days);
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [newTodo, setNewTodo] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
+  const [soilReading, setSoilReading] = useState<SoilTemperatureReading | null>(() =>
+    readSoilTemperatureReading()
+  );
+  const [soilInput, setSoilInput] = useState('');
 
   const frost = useMemo(() => getFrostTarget(), []);
   const upcomingTasks = useMemo(() => getUpcomingTasks(), []);
+  const soilDaysAgo = useMemo(
+    () => (soilReading ? getDaysAgo(soilReading.recordedAt) : null),
+    [soilReading]
+  );
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
@@ -233,6 +279,21 @@ export default function App() {
     setTodos(updated);
     writeTodos(updated);
     setNewTodo('');
+  };
+
+  const saveSoilTemperature = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = Number.parseFloat(soilInput);
+    if (Number.isNaN(value)) return;
+
+    const reading: SoilTemperatureReading = {
+      temperatureF: value,
+      recordedAt: new Date().toISOString()
+    };
+
+    setSoilReading(reading);
+    writeSoilTemperatureReading(reading);
+    setSoilInput('');
   };
 
   const completeTodo = (id: string) => {
@@ -360,6 +421,35 @@ export default function App() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card soil-card" aria-label="Soil temperature tracker">
+        <h2>Soil Temperature</h2>
+
+        <form onSubmit={saveSoilTemperature} className="soil-form">
+          <label htmlFor="soil-temp-input" className="sr-only">
+            Soil temperature in Fahrenheit
+          </label>
+          <input
+            id="soil-temp-input"
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            value={soilInput}
+            onChange={(event) => setSoilInput(event.target.value)}
+            placeholder="Enter soil temp (F)"
+          />
+          <button type="submit">Save</button>
+        </form>
+
+        {soilReading ? (
+          <div className="soil-reading">
+            <p className="soil-temp-value">{soilReading.temperatureF.toFixed(1)} F</p>
+            <p className="soil-meta">Recorded {soilDaysAgo} day{soilDaysAgo === 1 ? '' : 's'} ago</p>
+          </div>
+        ) : (
+          <p className="empty">No soil temperature saved yet.</p>
+        )}
       </section>
     </main>
   );
