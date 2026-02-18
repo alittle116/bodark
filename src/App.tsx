@@ -4,7 +4,6 @@ import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpd
 type Todo = {
   id: string;
   text: string;
-  completed: boolean;
 };
 
 const STORAGE_KEY = 'bodark.todos.v1';
@@ -79,8 +78,7 @@ export default function App() {
       ...todos,
       {
         id: crypto.randomUUID(),
-        text: trimmed,
-        completed: false
+        text: trimmed
       }
     ];
 
@@ -89,10 +87,8 @@ export default function App() {
     setNewTodo('');
   };
 
-  const toggleTodo = (id: string) => {
-    const updated = todos.map((item) =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    );
+  const completeTodo = (id: string) => {
+    const updated = todos.filter((item) => item.id !== id);
     setTodos(updated);
     writeTodos(updated);
   };
@@ -176,7 +172,7 @@ export default function App() {
             <li
               key={todo.id}
               data-todo-id={todo.id}
-              className={`todo-item ${todo.completed ? 'done' : ''} ${draggingId === todo.id ? 'dragging' : ''}`}
+              className={`todo-item ${draggingId === todo.id ? 'dragging' : ''}`}
             >
               <button
                 type="button"
@@ -196,8 +192,7 @@ export default function App() {
               <button
                 type="button"
                 className="todo-toggle"
-                onClick={() => toggleTodo(todo.id)}
-                aria-pressed={todo.completed}
+                onClick={() => completeTodo(todo.id)}
               >
                 <span>{todo.text}</span>
               </button>
