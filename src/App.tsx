@@ -1,5 +1,16 @@
-import { FormEvent, PointerEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpdate';
+import {
+  type OpenMeteoWeather,
+  type WeekendSummary,
+  readCachedWeather,
+  readWeatherLocation,
+  writeCachedWeather,
+  writeWeatherLocation,
+  fetchWeather,
+  getWeekendSummary,
+  isWeatherForLocation
+} from './weather';
 
 type Todo = {
   id: string;
@@ -521,6 +532,24 @@ function getDaysAgo(timestamp: string, todayInput = new Date()): number {
   return Math.max(0, days);
 }
 
+function formatWeatherDate(dateKey: string): string {
+  const [year, month, day] = dateKey.split('-').map((part) => Number.parseInt(part, 10));
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) {
+    return dateKey;
+  }
+  const parsedDate = new Date(year, month - 1, day);
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  }).format(parsedDate);
+}
+
+function formatWeatherNumber(value: number | null, suffix: string): string {
+  if (value === null) return '--';
+  return `${Math.round(value)}${suffix}`;
+}
+
 function formatUpcomingRule(task: UpcomingTask): string {
   const earliest = formatDate(task.dueDate);
   const latest = task.latestDueDate ? formatDate(task.latestDueDate) : null;
@@ -547,6 +576,13 @@ export default function App() {
     readSoilTemperatureReading()
   );
   const [soilInput, setSoilInput] = useState('');
+  const [weatherLocation, setWeatherLocation] = useState(() => readWeatherLocation());
+  const [weatherLatInput, setWeatherLatInput] = useState(() => String(readWeatherLocation().lat));
+  const [weatherLonInput, setWeatherLonInput] = useState(() => String(readWeatherLocation().lon));
+  const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
+  const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
   const upcomingTasks = useMemo(
@@ -560,6 +596,10 @@ export default function App() {
   const soilDaysAgo = useMemo(
     () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
     [soilReading, currentDate]
+  );
+  const weekendWeather: WeekendSummary | null = useMemo(
+    () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
+    [weatherData, currentDate]
   );
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
@@ -595,6 +635,54 @@ export default function App() {
     };
   }, []);
 
+  const loadWeather = useCallback(
+    async (forceRefresh = false) => {
+      setWeatherLoading(true);
+      setWeatherError(null);
+
+      try {
+        if (!forceRefresh) {
+          const cached = readCachedWeather();
+          if (
+            cached &&
+            isWeatherForLocation(cached.weather, weatherLocation.lat, weatherLocation.lon)
+          ) {
+            setWeatherData(cached.weather);
+            setWeatherCacheTime(cached.cacheTime);
+            setWeatherLoading(false);
+            return;
+          }
+        }
+
+        const freshWeather = await fetchWeather(weatherLocation.lat, weatherLocation.lon);
+        const now = Date.now();
+        writeCachedWeather(freshWeather, now);
+        setWeatherData(freshWeather);
+        setWeatherCacheTime(now);
+      } catch {
+        const staleCache = readCachedWeather(Number.POSITIVE_INFINITY);
+        if (
+          staleCache &&
+          isWeatherForLocation(staleCache.weather, weatherLocation.lat, weatherLocation.lon)
+        ) {
+          setWeatherData(staleCache.weather);
+          setWeatherCacheTime(staleCache.cacheTime);
+          setWeatherError('Unable to refresh weather. Showing cached forecast.');
+        } else {
+          setWeatherData(null);
+          setWeatherError('Unable to load weather right now. Please try Refresh in a moment.');
+        }
+      } finally {
+        setWeatherLoading(false);
+      }
+    },
+    [weatherLocation.lat, weatherLocation.lon]
+  );
+
+  useEffect(() => {
+    void loadWeather(false);
+  }, [loadWeather]);
+
   const addReminder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = newReminder.trim();
@@ -626,6 +714,17 @@ export default function App() {
     setSoilReading(reading);
     writeSoilTemperatureReading(reading);
     setSoilInput('');
+  };
+
+  const saveWeatherLocationSettings = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsedLat = Number.parseFloat(weatherLatInput);
+    const parsedLon = Number.parseFloat(weatherLonInput);
+    const normalized = writeWeatherLocation(parsedLat, parsedLon);
+
+    setWeatherLocation(normalized);
+    setWeatherLatInput(String(normalized.lat));
+    setWeatherLonInput(String(normalized.lon));
   };
 
   const completeTodo = (id: string) => {
@@ -738,6 +837,96 @@ export default function App() {
           )}
         </section>
       </div>
+
+      <section className="card weather-card" aria-label="Weekend weather">
+        <div className="weather-header">
+          <h2>Weekend Weather</h2>
+          <button
+            type="button"
+            className="btn-secondary weather-refresh"
+            onClick={() => {
+              void loadWeather(true);
+            }}
+          >
+            Refresh
+          </button>
+        </div>
+
+        <form className="weather-settings" onSubmit={saveWeatherLocationSettings}>
+          <label htmlFor="weather-lat" className="sr-only">
+            Latitude
+          </label>
+          <input
+            id="weather-lat"
+            type="text"
+            inputMode="decimal"
+            value={weatherLatInput}
+            onChange={(event) => setWeatherLatInput(event.target.value)}
+            placeholder="Latitude"
+          />
+          <label htmlFor="weather-lon" className="sr-only">
+            Longitude
+          </label>
+          <input
+            id="weather-lon"
+            type="text"
+            inputMode="decimal"
+            value={weatherLonInput}
+            onChange={(event) => setWeatherLonInput(event.target.value)}
+            placeholder="Longitude"
+          />
+          <button type="submit" className="btn-primary">
+            Save location
+          </button>
+        </form>
+
+        {weatherLoading && <p className="weather-status">Loading weather...</p>}
+        {weatherError && <p className="weather-status">{weatherError}</p>}
+
+        {weekendWeather ? (
+          <>
+            <ul className="weather-days">
+              {weekendWeather.days.map((day) => (
+                <li key={day.dateKey} className="weather-day badge">
+                  <p className="weather-day-title">
+                    {day.label} <span>{formatWeatherDate(day.dateKey)}</span>
+                  </p>
+                  <p className="weather-day-metrics">
+                    High/Low: {formatWeatherNumber(day.high, ' F')} / {formatWeatherNumber(day.low, ' F')}
+                  </p>
+                  <p className="weather-day-metrics">
+                    Precip: {formatWeatherNumber(day.precipProbabilityMax, '%')} chance,{' '}
+                    {formatWeatherNumber(day.precipSum, ' mm')}
+                  </p>
+                  <p className="weather-day-metrics">
+                    Peak gust: {formatWeatherNumber(day.peakWindGust, ' mph')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            <p className="weather-suggestion">
+              Plan suggestion: {weekendWeather.suggestion}
+            </p>
+            {!weekendWeather.hasEnoughData && (
+              <p className="weather-status">
+                Forecast is partially available right now. Refresh again soon for full weekend detail.
+              </p>
+            )}
+            {weatherCacheTime && (
+              <p className="weather-updated">
+                Updated: {new Date(weatherCacheTime).toLocaleString()}
+              </p>
+            )}
+          </>
+        ) : (
+          !weatherLoading && (
+            <p className="weather-status">
+              Weekend weather is not available yet.
+            </p>
+          )
+        )}
+      </section>
 
       <section className="card todo-card" aria-label="Todo list">
         <h2>Tasks for {nearestFridayLabel}</h2>

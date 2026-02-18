@@ -175,6 +175,13 @@ h2 {
   margin-bottom: 0.8rem;
 }
 
+.weather-settings {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
 .quick-card .soil-form {
   gap: 0.35rem;
   margin-bottom: 0.45rem;
@@ -193,8 +200,22 @@ h2 {
   color: var(--text);
 }
 
+.weather-settings input {
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border);
+  padding: 0 0.9rem;
+  font-size: 16px;
+  background: var(--surface2);
+  color: var(--text);
+}
+
 .reminders-form input::placeholder,
 .soil-form input::placeholder {
+  color: var(--muted);
+}
+
+.weather-settings input::placeholder {
   color: var(--muted);
 }
 
@@ -229,6 +250,12 @@ h2 {
   font-size: 1rem;
 }
 
+.weather-settings button {
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+}
+
 .update-banner button {
   min-height: 2.75rem;
   border-radius: 0.7rem;
@@ -245,6 +272,64 @@ h2 {
 .soil-reading {
   border-radius: 0.9rem;
   padding: 0.75rem;
+}
+
+.weather-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.weather-header h2 {
+  margin-bottom: 0;
+}
+
+.weather-refresh {
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+}
+
+.weather-days {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.weather-day {
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.weather-day-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.weather-day-title span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.weather-day-metrics {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.weather-suggestion {
+  margin: 0.75rem 0 0;
+  color: var(--text);
+}
+
+.weather-status,
+.weather-updated {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .quick-card .soil-reading {
@@ -425,5 +510,9 @@ h2 {
 @media (min-width: 720px) {
   .app-shell {
     padding: 1.5rem;
+  }
+
+  .weather-settings {
+    grid-template-columns: 1fr 1fr auto;
   }
 }
