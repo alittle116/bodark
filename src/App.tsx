@@ -1,12 +1,12 @@
 import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpdate';
 import {
+  DEFAULT_WEATHER_LAT,
+  DEFAULT_WEATHER_LON,
   type OpenMeteoWeather,
   type WeekendSummary,
   readCachedWeather,
-  readWeatherLocation,
   writeCachedWeather,
-  writeWeatherLocation,
   fetchWeather,
   getWeekendSummary,
   isWeatherForLocation
@@ -576,9 +576,6 @@ export default function App() {
     readSoilTemperatureReading()
   );
   const [soilInput, setSoilInput] = useState('');
-  const [weatherLocation, setWeatherLocation] = useState(() => readWeatherLocation());
-  const [weatherLatInput, setWeatherLatInput] = useState(() => String(readWeatherLocation().lat));
-  const [weatherLonInput, setWeatherLonInput] = useState(() => String(readWeatherLocation().lon));
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -645,7 +642,7 @@ export default function App() {
           const cached = readCachedWeather();
           if (
             cached &&
-            isWeatherForLocation(cached.weather, weatherLocation.lat, weatherLocation.lon)
+            isWeatherForLocation(cached.weather, DEFAULT_WEATHER_LAT, DEFAULT_WEATHER_LON)
           ) {
             setWeatherData(cached.weather);
             setWeatherCacheTime(cached.cacheTime);
@@ -654,7 +651,7 @@ export default function App() {
           }
         }
 
-        const freshWeather = await fetchWeather(weatherLocation.lat, weatherLocation.lon);
+        const freshWeather = await fetchWeather(DEFAULT_WEATHER_LAT, DEFAULT_WEATHER_LON);
         const now = Date.now();
         writeCachedWeather(freshWeather, now);
         setWeatherData(freshWeather);
@@ -663,7 +660,7 @@ export default function App() {
         const staleCache = readCachedWeather(Number.POSITIVE_INFINITY);
         if (
           staleCache &&
-          isWeatherForLocation(staleCache.weather, weatherLocation.lat, weatherLocation.lon)
+          isWeatherForLocation(staleCache.weather, DEFAULT_WEATHER_LAT, DEFAULT_WEATHER_LON)
         ) {
           setWeatherData(staleCache.weather);
           setWeatherCacheTime(staleCache.cacheTime);
@@ -676,7 +673,7 @@ export default function App() {
         setWeatherLoading(false);
       }
     },
-    [weatherLocation.lat, weatherLocation.lon]
+    []
   );
 
   useEffect(() => {
@@ -714,17 +711,6 @@ export default function App() {
     setSoilReading(reading);
     writeSoilTemperatureReading(reading);
     setSoilInput('');
-  };
-
-  const saveWeatherLocationSettings = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const parsedLat = Number.parseFloat(weatherLatInput);
-    const parsedLon = Number.parseFloat(weatherLonInput);
-    const normalized = writeWeatherLocation(parsedLat, parsedLon);
-
-    setWeatherLocation(normalized);
-    setWeatherLatInput(String(normalized.lat));
-    setWeatherLonInput(String(normalized.lon));
   };
 
   const completeTodo = (id: string) => {
@@ -851,34 +837,6 @@ export default function App() {
             Refresh
           </button>
         </div>
-
-        <form className="weather-settings" onSubmit={saveWeatherLocationSettings}>
-          <label htmlFor="weather-lat" className="sr-only">
-            Latitude
-          </label>
-          <input
-            id="weather-lat"
-            type="text"
-            inputMode="decimal"
-            value={weatherLatInput}
-            onChange={(event) => setWeatherLatInput(event.target.value)}
-            placeholder="Latitude"
-          />
-          <label htmlFor="weather-lon" className="sr-only">
-            Longitude
-          </label>
-          <input
-            id="weather-lon"
-            type="text"
-            inputMode="decimal"
-            value={weatherLonInput}
-            onChange={(event) => setWeatherLonInput(event.target.value)}
-            placeholder="Longitude"
-          />
-          <button type="submit" className="btn-primary">
-            Save location
-          </button>
-        </form>
 
         {weatherLoading && <p className="weather-status">Loading weather...</p>}
         {weatherError && <p className="weather-status">{weatherError}</p>}

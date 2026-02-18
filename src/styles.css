@@ -175,12 +175,6 @@ h2 {
   margin-bottom: 0.8rem;
 }
 
-.weather-settings {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.6rem;
-  margin-bottom: 0.8rem;
-}
 
 .quick-card .soil-form {
   gap: 0.35rem;
@@ -200,24 +194,12 @@ h2 {
   color: var(--text);
 }
 
-.weather-settings input {
-  min-height: 3rem;
-  border-radius: 0.8rem;
-  border: 1px solid var(--border);
-  padding: 0 0.9rem;
-  font-size: 16px;
-  background: var(--surface2);
-  color: var(--text);
-}
 
 .reminders-form input::placeholder,
 .soil-form input::placeholder {
   color: var(--muted);
 }
 
-.weather-settings input::placeholder {
-  color: var(--muted);
-}
 
 .quick-card .soil-form input {
   min-height: 2.2rem;
@@ -250,11 +232,6 @@ h2 {
   font-size: 1rem;
 }
 
-.weather-settings button {
-  min-height: 3rem;
-  border-radius: 0.8rem;
-  font-size: 1rem;
-}
 
 .update-banner button {
   min-height: 2.75rem;
@@ -510,9 +487,5 @@ h2 {
 @media (min-width: 720px) {
   .app-shell {
     padding: 1.5rem;
-  }
-
-  .weather-settings {
-    grid-template-columns: 1fr 1fr auto;
   }
 }
