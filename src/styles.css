@@ -258,8 +258,15 @@ h2 {
 }
 
 .upcoming-text {
+  margin: 0;
   font-size: 0.98rem;
   color: #183627;
+}
+
+.upcoming-rule {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: #4a715d;
 }
 
 .upcoming-date {

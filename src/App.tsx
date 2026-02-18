@@ -23,14 +23,21 @@ const FRIDAY_DAY_INDEX = 5;
 
 type AutoTaskDefinition = {
   key: string;
-  text: string;
-  offsetDays: number;
+  plant: string;
+  task: string;
+  earliestOffsetDays: number;
+  latestOffsetDays?: number;
+  soilMinF?: number;
 };
 
 type AutoTaskState = Record<string, true>;
 type UpcomingTask = {
-  text: string;
+  key: string;
+  plant: string;
+  task: string;
   dueDate: Date;
+  latestDueDate?: Date;
+  soilMinF?: number;
 };
 type SoilTemperatureReading = {
   temperatureF: number;
@@ -38,23 +45,227 @@ type SoilTemperatureReading = {
 };
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
-  { key: 'before-4w-lay-silage-tarps', text: 'Lay silage tarps on new beds', offsetDays: -28 },
+  {
+    key: 'before-4w-lay-silage-tarps',
+    plant: 'General',
+    task: 'Lay silage tarps on new beds',
+    earliestOffsetDays: -28
+  },
   {
     key: 'before-3w-apply-compost',
-    text: 'Apply compost to uncovered beds',
-    offsetDays: -21
+    plant: 'General',
+    task: 'Apply compost to uncovered beds',
+    earliestOffsetDays: -21
   },
   {
     key: 'before-2w-install-trellises',
-    text: 'Install trellises (before planting)',
-    offsetDays: -14
+    plant: 'General',
+    task: 'Install trellises (before planting)',
+    earliestOffsetDays: -14
   },
-  { key: 'before-1w-remove-tarps', text: 'Remove tarps', offsetDays: -7 },
-  { key: 'before-1w-top-dress-compost', text: 'Top-dress compost', offsetDays: -7 },
-  { key: 'on-last-frost-transplant-brassicas', text: 'Transplant brassicas', offsetDays: 0 },
-  { key: 'after-1w-transplant-tomatoes', text: 'Transplant tomatoes', offsetDays: 7 },
-  { key: 'after-1w-transplant-peppers', text: 'Transplant peppers', offsetDays: 7 },
-  { key: 'after-1w-transplant-zucchini', text: 'Transplant zucchini', offsetDays: 7 }
+  {
+    key: 'before-1w-remove-tarps',
+    plant: 'General',
+    task: 'Remove tarps',
+    earliestOffsetDays: -7
+  },
+  {
+    key: 'before-1w-top-dress-compost',
+    plant: 'General',
+    task: 'Top-dress compost',
+    earliestOffsetDays: -7
+  },
+  {
+    key: 'on-last-frost-transplant-brassicas',
+    plant: 'General',
+    task: 'Transplant brassicas',
+    earliestOffsetDays: 0
+  },
+  {
+    key: 'after-1w-transplant-tomatoes-general',
+    plant: 'General',
+    task: 'Transplant tomatoes',
+    earliestOffsetDays: 7
+  },
+  {
+    key: 'after-1w-transplant-peppers-general',
+    plant: 'General',
+    task: 'Transplant peppers',
+    earliestOffsetDays: 7
+  },
+  {
+    key: 'after-1w-transplant-zucchini-general',
+    plant: 'General',
+    task: 'Transplant zucchini',
+    earliestOffsetDays: 7
+  },
+  {
+    key: 'tomato-start-indoors',
+    plant: 'Tomato',
+    task: 'Start indoors',
+    earliestOffsetDays: -49
+  },
+  {
+    key: 'tomato-transplant-outdoors',
+    plant: 'Tomato',
+    task: 'Transplant outdoors',
+    earliestOffsetDays: 7,
+    latestOffsetDays: 14,
+    soilMinF: 60
+  },
+  {
+    key: 'hot-peppers-start-indoors',
+    plant: 'Hot Peppers',
+    task: 'Start indoors',
+    earliestOffsetDays: -63
+  },
+  {
+    key: 'hot-peppers-transplant-outdoors',
+    plant: 'Hot Peppers',
+    task: 'Transplant outdoors',
+    earliestOffsetDays: 14,
+    soilMinF: 65
+  },
+  {
+    key: 'cucumbers-start-indoors',
+    plant: 'Cucumbers',
+    task: 'Start indoors',
+    earliestOffsetDays: -21,
+    latestOffsetDays: -14
+  },
+  {
+    key: 'cucumbers-transplant-outdoors',
+    plant: 'Cucumbers',
+    task: 'Transplant outdoors',
+    earliestOffsetDays: 7
+  },
+  {
+    key: 'cucumbers-direct-sow',
+    plant: 'Cucumbers',
+    task: 'Direct sow',
+    earliestOffsetDays: 7,
+    latestOffsetDays: 14,
+    soilMinF: 65
+  },
+  {
+    key: 'pole-beans-direct-sow',
+    plant: 'Pole Beans',
+    task: 'Direct sow',
+    earliestOffsetDays: 7,
+    latestOffsetDays: 14
+  },
+  {
+    key: 'saladbowl-lettuce-sow-indoors',
+    plant: 'Saladbowl Lettuce',
+    task: 'Sow indoors',
+    earliestOffsetDays: -28
+  },
+  {
+    key: 'saladbowl-lettuce-direct-sow',
+    plant: 'Saladbowl Lettuce',
+    task: 'Direct sow',
+    earliestOffsetDays: -28,
+    soilMinF: 40
+  },
+  {
+    key: 'escarole-sow-indoors',
+    plant: 'Escarole',
+    task: 'Sow indoors',
+    earliestOffsetDays: -35
+  },
+  {
+    key: 'escarole-transplant-outdoors',
+    plant: 'Escarole',
+    task: 'Transplant outdoors',
+    earliestOffsetDays: -14
+  },
+  {
+    key: 'escarole-direct-sow',
+    plant: 'Escarole',
+    task: 'Direct sow',
+    earliestOffsetDays: -21
+  },
+  {
+    key: 'carrots-direct-sow',
+    plant: 'Carrots',
+    task: 'Direct sow',
+    earliestOffsetDays: -21,
+    soilMinF: 45
+  },
+  {
+    key: 'bunching-onions-sow-indoors',
+    plant: 'Bunching Onions',
+    task: 'Sow indoors',
+    earliestOffsetDays: -56
+  },
+  {
+    key: 'bunching-onions-direct-sow',
+    plant: 'Bunching Onions',
+    task: 'Direct sow',
+    earliestOffsetDays: -28,
+    soilMinF: 45
+  },
+  {
+    key: 'spinach-direct-sow',
+    plant: 'Spinach',
+    task: 'Direct sow',
+    earliestOffsetDays: -42,
+    soilMinF: 40
+  },
+  {
+    key: 'sunflowers-direct-sow',
+    plant: 'Sunflowers',
+    task: 'Direct sow',
+    earliestOffsetDays: 7,
+    soilMinF: 55
+  },
+  {
+    key: 'zucchini-sow-indoors-optional',
+    plant: 'Zucchini',
+    task: 'Sow indoors (Optional)',
+    earliestOffsetDays: -14
+  },
+  {
+    key: 'zucchini-direct-sow',
+    plant: 'Zucchini',
+    task: 'Direct sow',
+    earliestOffsetDays: 7,
+    latestOffsetDays: 14,
+    soilMinF: 65
+  },
+  {
+    key: 'summer-squash-sow-indoors-optional',
+    plant: 'Summer Squash',
+    task: 'Sow indoors (Optional)',
+    earliestOffsetDays: -14
+  },
+  {
+    key: 'summer-squash-direct-sow',
+    plant: 'Summer Squash',
+    task: 'Direct sow',
+    earliestOffsetDays: 7,
+    latestOffsetDays: 14,
+    soilMinF: 65
+  },
+  {
+    key: 'cabbage-sow-indoors',
+    plant: 'Cabbage',
+    task: 'Sow indoors',
+    earliestOffsetDays: -56,
+    latestOffsetDays: -42
+  },
+  {
+    key: 'cabbage-transplant-outdoors',
+    plant: 'Cabbage',
+    task: 'Transplant outdoors',
+    earliestOffsetDays: -14
+  },
+  {
+    key: 'cabbage-direct-sow',
+    plant: 'Cabbage',
+    task: 'Direct sow',
+    earliestOffsetDays: -21
+  },
 ];
 
 function readTodos(): Todo[] {
@@ -155,30 +366,67 @@ function getTaskDueDate(seasonYear: number, offsetDays: number): Date {
   return moveToNearestFriday(baseDate);
 }
 
+function getTaskWindowForSeason(
+  definition: AutoTaskDefinition,
+  seasonYear: number
+): { earliestDate: Date; latestDate?: Date } {
+  const earliestDate = getTaskDueDate(seasonYear, definition.earliestOffsetDays);
+  const latestDate =
+    definition.latestOffsetDays !== undefined
+      ? getTaskDueDate(seasonYear, definition.latestOffsetDays)
+      : undefined;
+
+  if (!latestDate || latestDate.getTime() >= earliestDate.getTime()) {
+    return { earliestDate, latestDate };
+  }
+
+  return { earliestDate: latestDate, latestDate: earliestDate };
+}
+
+function formatTaskTitle(definition: AutoTaskDefinition): string {
+  return `${definition.plant}: ${definition.task}`;
+}
+
+function getSoilTemperatureF(reading: SoilTemperatureReading | null): number | null {
+  if (!reading) return null;
+  return Number.isFinite(reading.temperatureF) ? reading.temperatureF : null;
+}
+
 function getSeasonYear(today: Date): number {
   const currentYear = today.getFullYear();
   const firstFrostThisYear = new Date(currentYear, AVG_FIRST_FROST_MONTH, AVG_FIRST_FROST_DAY);
   return today >= firstFrostThisYear ? currentYear + 1 : currentYear;
 }
 
-function createDueAutoTasks(existingTodos: Todo[], todayInput = new Date()): Todo[] {
+function createDueAutoTasks(
+  existingTodos: Todo[],
+  soilReading: SoilTemperatureReading | null,
+  todayInput = new Date()
+): Todo[] {
   const today = startOfDay(todayInput);
   const seasonYear = getSeasonYear(today);
   const createdState = readAutoTaskState();
+  const soilTemperatureF = getSoilTemperatureF(soilReading);
 
   const newTodos: Todo[] = [];
   const nextCreatedState: AutoTaskState = { ...createdState };
 
   for (const definition of AUTO_TASK_DEFINITIONS) {
-    const dueDate = getTaskDueDate(seasonYear, definition.offsetDays);
+    const { earliestDate } = getTaskWindowForSeason(definition, seasonYear);
     const stateKey = `${seasonYear}:${definition.key}`;
     const alreadyCreated = createdState[stateKey] === true;
-    const taskExists = existingTodos.some((todo) => todo.text === definition.text);
+    const taskTitle = formatTaskTitle(definition);
+    const taskExists = existingTodos.some((todo) => todo.text === taskTitle);
+    const dueByDate = today >= earliestDate;
+    const dueBySoil =
+      definition.soilMinF !== undefined &&
+      soilTemperatureF !== null &&
+      soilTemperatureF >= definition.soilMinF;
 
-    if (!alreadyCreated && today >= dueDate && !taskExists) {
+    if (!alreadyCreated && (dueByDate || dueBySoil) && !taskExists) {
       newTodos.push({
         id: crypto.randomUUID(),
-        text: definition.text
+        text: taskTitle
       });
       nextCreatedState[stateKey] = true;
     } else if (!alreadyCreated && taskExists) {
@@ -194,18 +442,40 @@ function createDueAutoTasks(existingTodos: Todo[], todayInput = new Date()): Tod
   return [...existingTodos, ...newTodos];
 }
 
-function getUpcomingTasks(todayInput = new Date()): UpcomingTask[] {
+function getUpcomingTasks(
+  soilReading: SoilTemperatureReading | null,
+  todayInput = new Date()
+): UpcomingTask[] {
   const today = startOfDay(todayInput);
   const seasonYear = getSeasonYear(today);
+  const soilTemperatureF = getSoilTemperatureF(soilReading);
 
   const collectForSeason = (year: number): UpcomingTask[] => {
     return AUTO_TASK_DEFINITIONS
-      .map((definition) => ({
-        text: definition.text,
-        dueDate: getTaskDueDate(year, definition.offsetDays)
-      }))
-      .filter((task) => task.dueDate > today)
-      .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+      .map((definition) => {
+        const { earliestDate, latestDate } = getTaskWindowForSeason(definition, year);
+        return {
+          key: definition.key,
+          plant: definition.plant,
+          task: definition.task,
+          dueDate: earliestDate,
+          latestDueDate: latestDate,
+          soilMinF: definition.soilMinF
+        };
+      })
+      .filter((task) => {
+        const dueByDate = task.dueDate <= today;
+        const dueBySoil =
+          task.soilMinF !== undefined &&
+          soilTemperatureF !== null &&
+          soilTemperatureF >= task.soilMinF;
+        return !(dueByDate || dueBySoil);
+      })
+      .sort((a, b) => {
+        const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
+        if (dateDiff !== 0) return dateDiff;
+        return a.plant.localeCompare(b.plant);
+      });
   };
 
   const thisSeason = collectForSeason(seasonYear);
@@ -258,6 +528,14 @@ function getDaysAgo(timestamp: string, todayInput = new Date()): number {
   return Math.max(0, days);
 }
 
+function formatUpcomingRule(task: UpcomingTask): string {
+  const earliest = formatDate(task.dueDate);
+  const latest = task.latestDueDate ? formatDate(task.latestDueDate) : null;
+  const dateRule = latest ? `${earliest} to ${latest}` : earliest;
+  const soilRule = task.soilMinF !== undefined ? ` OR Soil >= ${task.soilMinF} F` : '';
+  return dateRule + soilRule;
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
@@ -271,7 +549,10 @@ export default function App() {
   const [soilInput, setSoilInput] = useState('');
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
-  const upcomingTasks = useMemo(() => getUpcomingTasks(currentDate), [currentDate]);
+  const upcomingTasks = useMemo(
+    () => getUpcomingTasks(soilReading, currentDate),
+    [soilReading, currentDate]
+  );
   const nearestFridayLabel = useMemo(
     () => formatDate(moveToNearestFriday(currentDate)),
     [currentDate]
@@ -284,14 +565,14 @@ export default function App() {
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
     setTodos((currentTodos) => {
-      const updated = createDueAutoTasks(currentTodos, currentDate);
+      const updated = createDueAutoTasks(currentTodos, soilReading, currentDate);
       if (updated !== currentTodos) {
         writeTodos(updated);
         return updated;
       }
       return currentTodos;
     });
-  }, [currentDate]);
+  }, [currentDate, soilReading]);
 
   useEffect(() => {
     let timeoutId: number;
@@ -533,8 +814,13 @@ export default function App() {
         <h2>Upcoming Tasks</h2>
         <ul className="upcoming-list">
           {upcomingTasks.map((task) => (
-            <li key={`${task.text}-${task.dueDate.toISOString()}`} className="upcoming-item">
-              <span className="upcoming-text">{task.text}</span>
+            <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
+              <div>
+                <p className="upcoming-text">
+                  {task.plant}: {task.task}
+                </p>
+                <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
+              </div>
               <span className="upcoming-date">{formatDate(task.dueDate)}</span>
             </li>
           ))}
