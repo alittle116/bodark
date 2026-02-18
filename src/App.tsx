@@ -13,6 +13,7 @@ const AVG_LAST_FROST_MONTH = 3;
 const AVG_LAST_FROST_DAY = 25;
 const AVG_FIRST_FROST_MONTH = 9;
 const AVG_FIRST_FROST_DAY = 26;
+const FRIDAY_DAY_INDEX = 5;
 
 type AutoTaskDefinition = {
   key: string;
@@ -88,6 +89,23 @@ function addDays(dateInput: Date, days: number): Date {
   return date;
 }
 
+function moveToNearestFriday(dateInput: Date): Date {
+  const date = startOfDay(dateInput);
+  const day = date.getDay();
+  const forwardDays = (FRIDAY_DAY_INDEX - day + 7) % 7;
+  const backwardDays = (day - FRIDAY_DAY_INDEX + 7) % 7;
+
+  if (forwardDays === 0) return date;
+  if (forwardDays < backwardDays) return addDays(date, forwardDays);
+  return addDays(date, -backwardDays);
+}
+
+function getTaskDueDate(seasonYear: number, offsetDays: number): Date {
+  const lastFrostDate = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+  const baseDate = addDays(lastFrostDate, offsetDays);
+  return moveToNearestFriday(baseDate);
+}
+
 function getSeasonYear(today: Date): number {
   const currentYear = today.getFullYear();
   const firstFrostThisYear = new Date(currentYear, AVG_FIRST_FROST_MONTH, AVG_FIRST_FROST_DAY);
@@ -97,14 +115,13 @@ function getSeasonYear(today: Date): number {
 function createDueAutoTasks(existingTodos: Todo[], todayInput = new Date()): Todo[] {
   const today = startOfDay(todayInput);
   const seasonYear = getSeasonYear(today);
-  const lastFrostDate = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
   const createdState = readAutoTaskState();
 
   const newTodos: Todo[] = [];
   const nextCreatedState: AutoTaskState = { ...createdState };
 
   for (const definition of AUTO_TASK_DEFINITIONS) {
-    const dueDate = addDays(lastFrostDate, definition.offsetDays);
+    const dueDate = getTaskDueDate(seasonYear, definition.offsetDays);
     const stateKey = `${seasonYear}:${definition.key}`;
     const alreadyCreated = createdState[stateKey] === true;
     const taskExists = existingTodos.some((todo) => todo.text === definition.text);
@@ -133,11 +150,10 @@ function getUpcomingTasks(todayInput = new Date()): UpcomingTask[] {
   const seasonYear = getSeasonYear(today);
 
   const collectForSeason = (year: number): UpcomingTask[] => {
-    const lastFrostDate = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
     return AUTO_TASK_DEFINITIONS
       .map((definition) => ({
         text: definition.text,
-        dueDate: addDays(lastFrostDate, definition.offsetDays)
+        dueDate: getTaskDueDate(year, definition.offsetDays)
       }))
       .filter((task) => task.dueDate > today)
       .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
