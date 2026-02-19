@@ -647,6 +647,19 @@ export default function App() {
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
   );
+  const groupedUpcomingTasks = useMemo(() => {
+    const groups: { dateLabel: string; tasks: typeof upcomingTasks }[] = [];
+    for (const task of upcomingTasks) {
+      const label = formatDate(task.dueDate);
+      const last = groups[groups.length - 1];
+      if (last && last.dateLabel === label) {
+        last.tasks.push(task);
+      } else {
+        groups.push({ dateLabel: label, tasks: [task] });
+      }
+    }
+    return groups;
+  }, [upcomingTasks]);
   const currentFridayKey = useMemo(() => getFridayKey(currentDate), [currentDate]);
   const visibleSmartTasks = useMemo(
     () => smartTasks.filter((t) => !dismissedSmartTasks.has(t)),
@@ -1087,19 +1100,21 @@ export default function App() {
 
       {showCalendar && (
         <section className="upcoming-card" aria-label="Upcoming tasks">
-          <ul className="upcoming-list">
-            {upcomingTasks.map((task) => (
-              <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
-                <div>
-                  <p className="upcoming-text">
-                    {formatUpcomingTitle(task)}
-                  </p>
-                  <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
-                </div>
-                <span className="upcoming-date">{formatDate(task.dueDate)}</span>
-              </li>
-            ))}
-          </ul>
+          {groupedUpcomingTasks.map((group) => (
+            <div key={group.dateLabel} className="upcoming-group">
+              <h2 className="upcoming-group-header">{group.dateLabel}</h2>
+              <ul className="upcoming-list">
+                {group.tasks.map((task) => (
+                  <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
+                    <div>
+                      <p className="upcoming-text">{formatUpcomingTitle(task)}</p>
+                      <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       )}
 

@@ -547,6 +547,26 @@ h2 {
   border: 0;
 }
 
+/* Calendar — grouped upcoming tasks */
+
+.upcoming-group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.upcoming-group + .upcoming-group {
+  margin-top: 1.25rem;
+}
+
+.upcoming-group-header {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
 /* Smart Tasks — AI-generated suggestions */
 
 .smart-tasks-list {
