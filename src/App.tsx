@@ -967,8 +967,6 @@ export default function App() {
 
       {showReminders && (
         <section className="reminders-card" aria-label="Reminders backlog">
-          <h2>Reminders</h2>
-
           <form onSubmit={addReminder} className="reminders-form">
             <label htmlFor="reminder-input" className="sr-only">
               Add reminder
