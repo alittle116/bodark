@@ -68,6 +68,7 @@ body {
   --tabbar-height: 86px;
   padding: 1rem 1rem calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 1rem);
   display: grid;
+  align-content: start;
   gap: 1rem;
 }
 

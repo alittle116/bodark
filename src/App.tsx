@@ -1002,8 +1002,7 @@ export default function App() {
       )}
 
       {showCalendar && (
-        <section className="card upcoming-card" aria-label="Upcoming tasks">
-          <h2>Upcoming Tasks</h2>
+        <section className="upcoming-card" aria-label="Upcoming tasks">
           <ul className="upcoming-list">
             {upcomingTasks.map((task) => (
               <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
