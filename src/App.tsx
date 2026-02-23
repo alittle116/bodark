@@ -28,23 +28,45 @@ const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
 const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
 const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
+const PLANT_SEED_VERSION_KEY = 'bodark.plant-seed-version.v1';
+const PLANT_SEED_VERSION = 2;
 const REMINDERS_KEY = 'bodark.reminders.v1';
+
+// Seed data for import — upserted by name on startup when seed version changes.
+// Field mapping from source JSON: direct_sow_temp → directSowTempF, transplant_temp → transplantTempF
+type PlantSeed = Omit<PlantType, 'id'>;
+const PLANT_SEED_DATA: PlantSeed[] = [
+  { name: 'Tomatoes',       indoorStartDays: -56, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 60,  successionIntervalDays: null, successionCount: null, notes: "Harden off seedlings for 7–10 days before transplanting. Wait for consistent nighttime temps above 50°F." },
+  { name: 'Peppers',        indoorStartDays: -70, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: "Slowest to germinate — keep soil at 80–85°F for best germination. Harden off for 10–14 days. Very sensitive to cold soil; don't rush transplant date." },
+  { name: 'Cucumbers',      indoorStartDays: null, directSowDays: 14,  directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 2,   notes: "Direct sow only to avoid root disturbance. Plant in hills of 2–3 seeds. Cold soil causes poor germination and stunted early growth." },
+  { name: 'Squash',         indoorStartDays: null, directSowDays: 14,  directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: "Direct sow only. Plant in hills. Watch for squash vine borer after midsummer — earlier planting helps avoid peak moth activity." },
+  { name: 'Beans',          indoorStartDays: null, directSowDays: 14,  directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 3,   notes: "Do not sow in cold wet soil — seeds will rot. Succession planting extends harvest window significantly. Inoculate with rhizobium if beans are new to the bed." },
+  { name: 'Cabbage',        indoorStartDays: -56, directSowDays: null, directSowTempF: null, transplantDays: -14, transplantTempF: 45,  successionIntervalDays: null, successionCount: null, notes: "Cold-hardy — can tolerate light frost after hardening. Transplanting before last frost is intentional. Watch for cabbage worm and use row cover early." },
+  { name: 'Broccoli',       indoorStartDays: -56, directSowDays: null, directSowTempF: null, transplantDays: -14, transplantTempF: 45,  successionIntervalDays: null, successionCount: null, notes: "Same timing as cabbage. Heads mature best in cool weather — late spring heat can cause premature bolting. Consider a fall planting as well." },
+  { name: 'Kale',           indoorStartDays: -42, directSowDays: -14,  directSowTempF: 45,  transplantDays: -14, transplantTempF: 45,  successionIntervalDays: null, successionCount: null, notes: "Can direct sow or transplant — both work well. Frost actually improves flavor by converting starches to sugars. Excellent candidate for fall succession." },
+  { name: 'Winter Squash',  indoorStartDays: null, directSowDays: 14,  directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: "Needs longest growing season of all squash — confirm days-to-maturity fits your frost window. Cure harvested squash at 80–85°F for 10–14 days to extend storage life." },
+  { name: 'Carrots',        indoorStartDays: null, directSowDays: -14,  directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Sow shallowly — seeds need light to germinate. Clay soil can cause forking; amend bed deeply before sowing. Keep surface moist until germination which can take 14–21 days." },
+  { name: 'Beets',          indoorStartDays: null, directSowDays: -7,   directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Each seed is actually a cluster — thin to 3–4 inches after germination. Both roots and greens are edible. Tolerates light frost well." },
+  { name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 21,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: "Started from purchased slips. Soil temp is critical — planting in cold soil stunts growth significantly. Needs 90–120 days of warm weather; confirm your season length before committing a bed." },
+  { name: 'Pole Beans',     indoorStartDays: null, directSowDays: 14,  directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 2,   notes: "Install trellis or support before sowing to avoid disturbing roots later. Same soil temp sensitivity as bush beans. Inoculate with rhizobium if beans are new to the bed." },
+];
+
 const DEFAULT_PLANT_TYPES: PlantType[] = [
-  { id: 'default-tomatoes',       name: 'Tomatoes',       indoorStartDays: -49, directSowDays: null, directSowTempF: null, transplantDays: 7,   transplantTempF: 60,  successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-peppers',        name: 'Peppers',        indoorStartDays: -63, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-cucumbers',      name: 'Cucumbers',      indoorStartDays: -21, directSowDays: 7,    directSowTempF: 65,  transplantDays: 7,   transplantTempF: null, successionIntervalDays: 14,   successionCount: 3,   notes: null },
-  { id: 'default-squash',         name: 'Squash',         indoorStartDays: -14, directSowDays: 7,    directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-beans',          name: 'Beans',          indoorStartDays: null, directSowDays: 7,   directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 4,   notes: null },
-  { id: 'default-cabbage',        name: 'Cabbage',        indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-broccoli',       name: 'Broccoli',       indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -21, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-kale',           name: 'Kale',           indoorStartDays: -42, directSowDays: -28,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-winter-squash',  name: 'Winter Squash',  indoorStartDays: -14, directSowDays: 14,   directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-onions',         name: 'Onions',         indoorStartDays: -56, directSowDays: -28,  directSowTempF: 45,  transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-garlic',         name: 'Garlic',         indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-carrots',        name: 'Carrots',        indoorStartDays: null, directSowDays: -21,  directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 4,   notes: null },
-  { id: 'default-beets',          name: 'Beets',          indoorStartDays: null, directSowDays: -21,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: null },
-  { id: 'default-sweet-potatoes', name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: null },
-  { id: 'default-pole-beans',     name: 'Pole Beans',     indoorStartDays: null, directSowDays: 7,    directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 3,   notes: null },
+  { id: 'default-tomatoes',       ...PLANT_SEED_DATA.find(s => s.name === 'Tomatoes')! },
+  { id: 'default-peppers',        ...PLANT_SEED_DATA.find(s => s.name === 'Peppers')! },
+  { id: 'default-cucumbers',      ...PLANT_SEED_DATA.find(s => s.name === 'Cucumbers')! },
+  { id: 'default-squash',         ...PLANT_SEED_DATA.find(s => s.name === 'Squash')! },
+  { id: 'default-beans',          ...PLANT_SEED_DATA.find(s => s.name === 'Beans')! },
+  { id: 'default-cabbage',        ...PLANT_SEED_DATA.find(s => s.name === 'Cabbage')! },
+  { id: 'default-broccoli',       ...PLANT_SEED_DATA.find(s => s.name === 'Broccoli')! },
+  { id: 'default-kale',           ...PLANT_SEED_DATA.find(s => s.name === 'Kale')! },
+  { id: 'default-winter-squash',  ...PLANT_SEED_DATA.find(s => s.name === 'Winter Squash')! },
+  { id: 'default-onions',         name: 'Onions',  indoorStartDays: -56, directSowDays: -28, directSowTempF: 45, transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-garlic',         name: 'Garlic',  indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-carrots',        ...PLANT_SEED_DATA.find(s => s.name === 'Carrots')! },
+  { id: 'default-beets',          ...PLANT_SEED_DATA.find(s => s.name === 'Beets')! },
+  { id: 'default-sweet-potatoes', ...PLANT_SEED_DATA.find(s => s.name === 'Sweet Potatoes')! },
+  { id: 'default-pole-beans',     ...PLANT_SEED_DATA.find(s => s.name === 'Pole Beans')! },
 ];
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
@@ -404,16 +426,41 @@ function readPlantTypes(): PlantType[] {
             id: item.id as string,
             name: item.name as string,
           }));
-        if (valid.length > 0) return valid;
+        if (valid.length > 0) {
+          const seeded = applyPlantSeedIfNeeded(valid);
+          if (seeded !== valid) writePlantTypes(seeded);
+          return seeded;
+        }
       }
     }
   } catch { /* fall through */ }
-  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(DEFAULT_PLANT_TYPES));
-  return DEFAULT_PLANT_TYPES;
+  const seeded = applyPlantSeedIfNeeded(DEFAULT_PLANT_TYPES);
+  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(seeded));
+  return seeded;
 }
 
 function writePlantTypes(types: PlantType[]): void {
   localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(types));
+}
+
+function applyPlantSeedIfNeeded(plants: PlantType[]): PlantType[] {
+  try {
+    const storedVersion = parseInt(localStorage.getItem(PLANT_SEED_VERSION_KEY) ?? '0', 10);
+    if (storedVersion >= PLANT_SEED_VERSION) return plants;
+    const updated = [...plants];
+    for (const seed of PLANT_SEED_DATA) {
+      const idx = updated.findIndex(p => p.name.toLowerCase() === seed.name.toLowerCase());
+      if (idx >= 0) {
+        updated[idx] = { ...updated[idx], ...seed };
+      } else {
+        updated.push({ id: crypto.randomUUID(), ...seed });
+      }
+    }
+    localStorage.setItem(PLANT_SEED_VERSION_KEY, String(PLANT_SEED_VERSION));
+    return updated;
+  } catch {
+    return plants;
+  }
 }
 
 function readPlantAutoTaskState(): AutoTaskState {
