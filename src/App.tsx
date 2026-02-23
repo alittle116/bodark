@@ -25,6 +25,7 @@ type Reminder = {
 const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
+const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const REMINDERS_KEY = 'bodark.reminders.v1';
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
@@ -58,6 +59,10 @@ type CalendarTask = {
 };
 type SoilTemperatureReading = {
   temperatureF: number;
+  recordedAt: string;
+};
+type SoilPhReading = {
+  ph: number;
   recordedAt: string;
 };
 
@@ -314,6 +319,29 @@ function readSoilTemperatureReading(): SoilTemperatureReading | null {
 
 function writeSoilTemperatureReading(reading: SoilTemperatureReading): void {
   localStorage.setItem(SOIL_TEMP_KEY, JSON.stringify(reading));
+}
+
+function readSoilPhReading(): SoilPhReading | null {
+  try {
+    const raw = localStorage.getItem(SOIL_PH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SoilPhReading;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof parsed.ph !== 'number' ||
+      typeof parsed.recordedAt !== 'string'
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSoilPhReading(reading: SoilPhReading): void {
+  localStorage.setItem(SOIL_PH_KEY, JSON.stringify(reading));
 }
 
 function readAutoTaskState(): AutoTaskState {
@@ -614,6 +642,10 @@ export default function App() {
     readSoilTemperatureReading()
   );
   const [soilInput, setSoilInput] = useState('');
+  const [soilPhReading, setSoilPhReading] = useState<SoilPhReading | null>(() =>
+    readSoilPhReading()
+  );
+  const [soilPhInput, setSoilPhInput] = useState('');
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -635,6 +667,10 @@ export default function App() {
   const soilDaysAgo = useMemo(
     () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
     [soilReading, currentDate]
+  );
+  const soilPhDaysAgo = useMemo(
+    () => (soilPhReading ? getDaysAgo(soilPhReading.recordedAt, currentDate) : null),
+    [soilPhReading, currentDate]
   );
   const activePath = location.pathname === '/' ? '/dashboard' : location.pathname;
   const showDashboard = activePath !== '/reminders' && activePath !== '/calendar';
@@ -775,6 +811,21 @@ export default function App() {
     setSoilReading(reading);
     writeSoilTemperatureReading(reading);
     setSoilInput('');
+  };
+
+  const saveSoilPh = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = Number.parseFloat(soilPhInput);
+    if (Number.isNaN(value)) return;
+
+    const reading: SoilPhReading = {
+      ph: value,
+      recordedAt: new Date().toISOString()
+    };
+
+    setSoilPhReading(reading);
+    writeSoilPhReading(reading);
+    setSoilPhInput('');
   };
 
   const completeTodo = (id: string) => {
@@ -938,6 +989,37 @@ export default function App() {
                 </div>
               ) : (
                 <p className="empty">No soil temp yet.</p>
+              )}
+            </section>
+
+            <section className="card quick-card soil-card" aria-label="Soil pH tracker">
+              <h2>Soil pH</h2>
+
+              <form onSubmit={saveSoilPh} className="soil-form">
+                <label htmlFor="soil-ph-input" className="sr-only">
+                  Soil pH level
+                </label>
+                <input
+                  id="soil-ph-input"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min="0"
+                  max="14"
+                  value={soilPhInput}
+                  onChange={(event) => setSoilPhInput(event.target.value)}
+                  placeholder="pH level"
+                />
+                <button type="submit" className="btn-primary">Save</button>
+              </form>
+
+              {soilPhReading ? (
+                <div className="soil-reading badge">
+                  <p className="soil-ph-value">{soilPhReading.ph.toFixed(1)}</p>
+                  <p className="soil-meta">Recorded {soilPhDaysAgo} day{soilPhDaysAgo === 1 ? '' : 's'} ago</p>
+                </div>
+              ) : (
+                <p className="empty">No soil pH yet.</p>
               )}
             </section>
           </div>
