@@ -1040,6 +1040,10 @@ export default function App() {
               <p className="smart-tasks-loading">Generating suggestions...</p>
             )}
 
+            {!smartTasksLoading && smartTasksError && (
+              <p className="smart-tasks-loading">Unable to load AI suggestions right now.</p>
+            )}
+
             {!smartTasksLoading && !smartTasksError && visibleSmartTasks.length > 0 && (
               <ul className="smart-tasks-list" aria-label="AI-suggested tasks" aria-live="polite">
                 {visibleSmartTasks.map((task) => (
