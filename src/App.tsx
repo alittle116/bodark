@@ -12,14 +12,6 @@ import {
   getWeekendSummary,
   isWeatherForLocation
 } from './weather';
-import {
-  type SmartTaskContext,
-  SMART_PREFIX,
-  generateSmartTasks,
-  getFridayKey,
-  loadDismissedSmartTasks,
-  dismissSmartTask
-} from './smartTasks';
 
 type Todo = {
   id: string;
@@ -618,12 +610,7 @@ export default function App() {
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
-  const [smartTasks, setSmartTasks] = useState<string[]>([]);
-  const [smartTasksLoading, setSmartTasksLoading] = useState(false);
-  const [smartTasksError, setSmartTasksError] = useState(false);
-  const [dismissedSmartTasks, setDismissedSmartTasks] = useState<Set<string>>(
-    () => loadDismissedSmartTasks(getFridayKey(new Date()))
-  );
+
   const location = useLocation();
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
@@ -660,11 +647,6 @@ export default function App() {
     }
     return groups;
   }, [upcomingTasks]);
-  const currentFridayKey = useMemo(() => getFridayKey(currentDate), [currentDate]);
-  const visibleSmartTasks = useMemo(
-    () => smartTasks.filter((t) => !dismissedSmartTasks.has(t)),
-    [smartTasks, dismissedSmartTasks]
-  );
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
@@ -747,46 +729,6 @@ export default function App() {
     void loadWeather(false);
   }, [loadWeather]);
 
-  useEffect(() => {
-    const apiKey = import.meta.env.VITE_CLAUDE_API_KEY as string | undefined;
-    if (!apiKey) return;
-
-    setDismissedSmartTasks(loadDismissedSmartTasks(currentFridayKey));
-    setSmartTasksLoading(true);
-    setSmartTasksError(false);
-
-    const ctx: SmartTaskContext = {
-      currentDate,
-      frostLabel: frost.label,
-      frostDaysUntil: frost.daysUntil,
-      soilTemperatureF: soilReading ? soilReading.temperatureF : null,
-      weekendWeather: weekendWeather
-        ? {
-            days: weekendWeather.days.map((d) => ({
-              label: d.label,
-              high: d.high,
-              low: d.low,
-              precipProbabilityMax: d.precipProbabilityMax,
-              precipSum: d.precipSum,
-              peakWindGust: d.peakWindGust
-            })),
-            suggestion: weekendWeather.suggestion
-          }
-        : null,
-      existingTodos: todos.map((t) => stripTaskPrefix(t.text))
-    };
-
-    generateSmartTasks(ctx, currentDate)
-      .then((tasks) => {
-        setSmartTasks(tasks);
-        setSmartTasksLoading(false);
-      })
-      .catch((err: unknown) => {
-        console.error('[SmartTasks] Failed to generate tasks:', err);
-        setSmartTasksError(true);
-        setSmartTasksLoading(false);
-      });
-  }, [currentFridayKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addReminder = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -827,9 +769,6 @@ export default function App() {
     writeTodos(updated);
   };
 
-  const dismissSmartTaskItem = (task: string) => {
-    setDismissedSmartTasks(dismissSmartTask(currentFridayKey, task, dismissedSmartTasks));
-  };
 
   const promoteReminderToTodo = (id: string) => {
     const reminder = reminders.find((item) => item.id === id);
@@ -1037,30 +976,7 @@ export default function App() {
               ))}
             </ul>
 
-            {smartTasksLoading && (
-              <p className="smart-tasks-loading">Generating suggestions...</p>
-            )}
 
-            {!smartTasksLoading && smartTasksError && (
-              <p className="smart-tasks-loading">Unable to load AI suggestions right now.</p>
-            )}
-
-            {!smartTasksLoading && !smartTasksError && visibleSmartTasks.length > 0 && (
-              <ul className="smart-tasks-list" aria-label="AI-suggested tasks" aria-live="polite">
-                {visibleSmartTasks.map((task) => (
-                  <li key={task} className="smart-task-item">
-                    <button
-                      type="button"
-                      className="smart-task-toggle"
-                      onClick={() => dismissSmartTaskItem(task)}
-                      aria-label={`Mark as done: ${task}`}
-                    >
-                      <span>{SMART_PREFIX}{task}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
 
           <p className="app-version-footer">Version {APP_VERSION}</p>
