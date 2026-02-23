@@ -539,6 +539,12 @@ function addDays(dateInput: Date, days: number): Date {
   return date;
 }
 
+function formatFrostDays(days: number): string {
+  if (days < 0) return `${Math.abs(days)} days before last frost`;
+  if (days > 0) return `${days} days after last frost`;
+  return 'on last frost date';
+}
+
 function moveToNearestFriday(dateInput: Date): Date {
   const date = startOfDay(dateInput);
   const day = date.getDay();
@@ -918,6 +924,7 @@ export default function App() {
   const [plantSheetSuccessionIntervalDays, setPlantSheetSuccessionIntervalDays] = useState('');
   const [plantSheetSuccessionCount, setPlantSheetSuccessionCount] = useState('');
   const [plantSheetNotes, setPlantSheetNotes] = useState('');
+  const [plantViewSheet, setPlantViewSheet] = useState<PlantType | null>(null);
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -1133,6 +1140,9 @@ export default function App() {
   };
 
   const closePlantSheet = () => setPlantSheet(null);
+
+  const openPlantViewSheet = (plant: PlantType) => setPlantViewSheet(plant);
+  const closePlantViewSheet = () => setPlantViewSheet(null);
 
   const parseDaysField = (val: string): number | null => {
     const n = parseInt(val, 10);
@@ -1573,21 +1583,101 @@ export default function App() {
           </div>
           <ul className="reminders-list" aria-live="polite">
             {plantTypes.length === 0 && <li className="empty">No plant types yet.</li>}
-            {plantTypes.map((pt) => (
-              <li key={pt.id} className="upcoming-item">
-                <span className="reminder-text">{pt.name}</span>
+            {[...plantTypes].sort((a, b) => a.name.localeCompare(b.name)).map((pt) => (
+              <li key={pt.id}>
                 <button
                   type="button"
-                  className="task-def-edit-btn"
-                  aria-label={`Edit ${pt.name}`}
-                  onClick={() => openEditPlantSheet(pt)}
+                  className="upcoming-item plant-list-btn"
+                  aria-label={`View ${pt.name}`}
+                  onClick={() => openPlantViewSheet(pt)}
                 >
-                  <PencilIcon />
+                  <span className="reminder-text">{pt.name}</span>
+                  <span className="plant-chevron" aria-hidden="true">›</span>
                 </button>
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {plantViewSheet !== null && (
+        <>
+          <div className="bottom-sheet-overlay" onClick={closePlantViewSheet} />
+          <div className="bottom-sheet" role="dialog" aria-modal="true">
+            <div className="plant-view-header">
+              <h3 className="sheet-title">{plantViewSheet.name}</h3>
+              <button type="button" className="btn-secondary plant-view-close" onClick={closePlantViewSheet}>
+                ✕
+              </button>
+            </div>
+            <div className="plant-view-body">
+              {plantViewSheet.indoorStartDays !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Start Indoors</span>
+                  <span className="plant-view-value">{formatFrostDays(plantViewSheet.indoorStartDays)}</span>
+                </div>
+              )}
+              {plantViewSheet.directSowDays !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Direct Sow</span>
+                  <span className="plant-view-value">{formatFrostDays(plantViewSheet.directSowDays)}</span>
+                </div>
+              )}
+              {plantViewSheet.directSowTempF !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Min. Soil Temp (Direct Sow)</span>
+                  <span className="plant-view-value">{plantViewSheet.directSowTempF}°F</span>
+                </div>
+              )}
+              {plantViewSheet.transplantDays !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Transplant Outdoors</span>
+                  <span className="plant-view-value">{formatFrostDays(plantViewSheet.transplantDays)}</span>
+                </div>
+              )}
+              {plantViewSheet.transplantTempF !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Min. Soil Temp (Transplant)</span>
+                  <span className="plant-view-value">{plantViewSheet.transplantTempF}°F</span>
+                </div>
+              )}
+              {plantViewSheet.successionIntervalDays !== null && plantViewSheet.successionCount !== null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Succession Planting</span>
+                  <span className="plant-view-value">{plantViewSheet.successionCount} rounds, every {plantViewSheet.successionIntervalDays} days</span>
+                </div>
+              )}
+              {plantViewSheet.successionIntervalDays !== null && plantViewSheet.successionCount === null && (
+                <div className="plant-view-row">
+                  <span className="plant-view-label">Succession Interval</span>
+                  <span className="plant-view-value">Every {plantViewSheet.successionIntervalDays} days</span>
+                </div>
+              )}
+              {plantViewSheet.notes !== null && (
+                <div className="plant-view-notes">
+                  <span className="plant-view-label">Notes</span>
+                  <p className="plant-view-notes-text">{plantViewSheet.notes}</p>
+                </div>
+              )}
+            </div>
+            <div className="sheet-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  const p = plantViewSheet;
+                  closePlantViewSheet();
+                  openEditPlantSheet(p);
+                }}
+              >
+                Edit
+              </button>
+              <button type="button" className="btn-primary" onClick={closePlantViewSheet}>
+                Close
+              </button>
+            </div>
+          </div>
+        </>
       )}
 
       {plantSheet !== null && (

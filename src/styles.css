@@ -605,6 +605,100 @@ h2 {
   opacity: 0.7;
 }
 
+/* Plant list pressable item */
+
+.plant-list-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface2);
+  cursor: pointer;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+  transition: background 0.12s;
+}
+
+.plant-list-btn:active {
+  background: var(--border);
+}
+
+.plant-chevron {
+  font-size: 1.2rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* Plant view sheet */
+
+.plant-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.plant-view-header .sheet-title {
+  margin-bottom: 0;
+}
+
+.plant-view-close {
+  flex-shrink: 0;
+  padding: 0.3rem 0.7rem;
+  font-size: 1rem;
+}
+
+.plant-view-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.plant-view-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.plant-view-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.plant-view-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.plant-view-value {
+  font-size: 0.95rem;
+  color: var(--text);
+  text-align: right;
+}
+
+.plant-view-notes {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.25rem;
+}
+
+.plant-view-notes-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
 /* Bottom sheet */
 
 .bottom-sheet-overlay {
