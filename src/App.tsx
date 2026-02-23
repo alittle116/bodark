@@ -27,11 +27,24 @@ const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
 const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
+const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const REMINDERS_KEY = 'bodark.reminders.v1';
-const DEFAULT_PLANT_TYPE_NAMES = [
-  'Tomatoes', 'Peppers', 'Cucumbers', 'Squash', 'Beans', 'Cabbage',
-  'Broccoli', 'Kale', 'Winter Squash', 'Onions', 'Garlic', 'Carrots',
-  'Beets', 'Sweet Potatoes', 'Pole Beans'
+const DEFAULT_PLANT_TYPES: PlantType[] = [
+  { id: 'default-tomatoes',       name: 'Tomatoes',       indoorStartDays: -49, directSowDays: null, directSowTempF: null, transplantDays: 7,   transplantTempF: 60,  successionIntervalDays: null, successionCount: null },
+  { id: 'default-peppers',        name: 'Peppers',        indoorStartDays: -63, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null },
+  { id: 'default-cucumbers',      name: 'Cucumbers',      indoorStartDays: -21, directSowDays: 7,    directSowTempF: 65,  transplantDays: 7,   transplantTempF: null, successionIntervalDays: 14,   successionCount: 3    },
+  { id: 'default-squash',         name: 'Squash',         indoorStartDays: -14, directSowDays: 7,    directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-beans',          name: 'Beans',          indoorStartDays: null, directSowDays: 7,   directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 4    },
+  { id: 'default-cabbage',        name: 'Cabbage',        indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-broccoli',       name: 'Broccoli',       indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -21, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-kale',           name: 'Kale',           indoorStartDays: -42, directSowDays: -28,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-winter-squash',  name: 'Winter Squash',  indoorStartDays: -14, directSowDays: 14,   directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-onions',         name: 'Onions',         indoorStartDays: -56, directSowDays: -28,  directSowTempF: 45,  transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-garlic',         name: 'Garlic',         indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
+  { id: 'default-carrots',        name: 'Carrots',        indoorStartDays: null, directSowDays: -21,  directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 4    },
+  { id: 'default-beets',          name: 'Beets',          indoorStartDays: null, directSowDays: -21,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3    },
+  { id: 'default-sweet-potatoes', name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null },
+  { id: 'default-pole-beans',     name: 'Pole Beans',     indoorStartDays: null, directSowDays: 7,    directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 3    },
 ];
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
@@ -59,6 +72,7 @@ type CalendarTaskDef = {
   offsetDays: number;
   soilMinF?: number;
   plantTypeId?: string;
+  readonly?: boolean;
 };
 type CalendarTask = {
   def: CalendarTaskDef;
@@ -75,6 +89,13 @@ type SoilPhReading = {
 type PlantType = {
   id: string;
   name: string;
+  indoorStartDays: number | null;
+  directSowDays: number | null;
+  directSowTempF: number | null;
+  transplantDays: number | null;
+  transplantTempF: number | null;
+  successionIntervalDays: number | null;
+  successionCount: number | null;
 };
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
@@ -361,24 +382,52 @@ function readPlantTypes(): PlantType[] {
     if (raw) {
       const parsed = JSON.parse(raw) as unknown[];
       if (Array.isArray(parsed) && parsed.length > 0) {
-        const valid = parsed.filter(
-          (item): item is PlantType =>
-            !!item &&
-            typeof item === 'object' &&
-            typeof (item as PlantType).id === 'string' &&
-            typeof (item as PlantType).name === 'string'
-        );
+        const valid = parsed
+          .filter(
+            (item): item is Record<string, unknown> =>
+              !!item &&
+              typeof item === 'object' &&
+              typeof (item as Record<string, unknown>).id === 'string' &&
+              typeof (item as Record<string, unknown>).name === 'string'
+          )
+          .map((item): PlantType => ({
+            indoorStartDays: null,
+            directSowDays: null,
+            directSowTempF: null,
+            transplantDays: null,
+            transplantTempF: null,
+            successionIntervalDays: null,
+            successionCount: null,
+            ...(item as Partial<PlantType>),
+            id: item.id as string,
+            name: item.name as string,
+          }));
         if (valid.length > 0) return valid;
       }
     }
   } catch { /* fall through */ }
-  const defaults = DEFAULT_PLANT_TYPE_NAMES.map((name) => ({ id: crypto.randomUUID(), name }));
-  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(defaults));
-  return defaults;
+  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(DEFAULT_PLANT_TYPES));
+  return DEFAULT_PLANT_TYPES;
 }
 
 function writePlantTypes(types: PlantType[]): void {
   localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(types));
+}
+
+function readPlantAutoTaskState(): AutoTaskState {
+  try {
+    const raw = localStorage.getItem(PLANT_AUTO_TASKS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as AutoTaskState;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function writePlantAutoTaskState(state: AutoTaskState): void {
+  localStorage.setItem(PLANT_AUTO_TASKS_KEY, JSON.stringify(state));
 }
 
 function readAutoTaskState(): AutoTaskState {
@@ -568,6 +617,121 @@ function getFullYearTasks(defs: CalendarTaskDef[], todayInput = new Date()): Cal
     });
 }
 
+function generatePlantCalendarDefs(plantTypes: PlantType[]): CalendarTaskDef[] {
+  const defs: CalendarTaskDef[] = [];
+  for (const plant of plantTypes) {
+    if (plant.indoorStartDays !== null) {
+      defs.push({
+        id: `plant:${plant.id}:indoor`,
+        description: `${plant.name}: Start Indoors`,
+        offsetDays: plant.indoorStartDays,
+        readonly: true,
+      });
+    }
+    if (plant.transplantDays !== null) {
+      defs.push({
+        id: `plant:${plant.id}:transplant`,
+        description: `${plant.name}: Transplant Outdoors`,
+        offsetDays: plant.transplantDays,
+        soilMinF: plant.transplantTempF ?? undefined,
+        readonly: true,
+      });
+    }
+    if (plant.directSowDays !== null) {
+      if (plant.successionCount !== null && plant.successionIntervalDays !== null) {
+        for (let i = 0; i < plant.successionCount; i++) {
+          defs.push({
+            id: `plant:${plant.id}:succession:${i}`,
+            description: `${plant.name}: Succession Planting ${i + 1}/${plant.successionCount}`,
+            offsetDays: plant.directSowDays + i * plant.successionIntervalDays,
+            soilMinF: plant.directSowTempF ?? undefined,
+            readonly: true,
+          });
+        }
+      } else {
+        defs.push({
+          id: `plant:${plant.id}:direct`,
+          description: `${plant.name}: Direct Sow`,
+          offsetDays: plant.directSowDays,
+          soilMinF: plant.directSowTempF ?? undefined,
+          readonly: true,
+        });
+      }
+    }
+  }
+  return defs;
+}
+
+function createDuePlantTasks(
+  existingTodos: Todo[],
+  plantTypes: PlantType[],
+  soilReading: SoilTemperatureReading | null,
+  todayInput = new Date()
+): Todo[] {
+  const today = startOfDay(todayInput);
+  const seasonYear = getSeasonYear(today);
+  const lastFrost = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+  const createdState = readPlantAutoTaskState();
+  const soilTemperatureF = getSoilTemperatureF(soilReading);
+
+  const newTodos: Todo[] = [];
+  const nextCreatedState: AutoTaskState = { ...createdState };
+
+  for (const plant of plantTypes) {
+    const tasks: { key: string; label: string; offsetDays: number; soilMinF?: number }[] = [];
+
+    if (plant.indoorStartDays !== null) {
+      tasks.push({ key: 'indoor', label: 'Start Indoors', offsetDays: plant.indoorStartDays });
+    }
+    if (plant.transplantDays !== null) {
+      tasks.push({ key: 'transplant', label: 'Transplant Outdoors', offsetDays: plant.transplantDays, soilMinF: plant.transplantTempF ?? undefined });
+    }
+    if (plant.directSowDays !== null) {
+      if (plant.successionCount !== null && plant.successionIntervalDays !== null) {
+        for (let i = 0; i < plant.successionCount; i++) {
+          tasks.push({
+            key: `succession:${i}`,
+            label: `Succession Planting ${i + 1}/${plant.successionCount}`,
+            offsetDays: plant.directSowDays + i * plant.successionIntervalDays,
+            soilMinF: plant.directSowTempF ?? undefined,
+          });
+        }
+      } else {
+        tasks.push({ key: 'direct', label: 'Direct Sow', offsetDays: plant.directSowDays, soilMinF: plant.directSowTempF ?? undefined });
+      }
+    }
+
+    for (const task of tasks) {
+      const stateKey = `${seasonYear}:plant:${plant.id}:${task.key}`;
+      const alreadyCreated = createdState[stateKey] === true;
+      const taskTitle = `${PLANT_AUTO_PREFIX}${plant.name}: ${task.label}`;
+      const taskExists = existingTodos.some(
+        (todo) => stripTaskPrefix(todo.text) === stripTaskPrefix(taskTitle)
+      );
+      const dueDate = addDays(lastFrost, task.offsetDays);
+      const dueByDate = today >= dueDate;
+      const dueBySoil =
+        task.soilMinF !== undefined &&
+        soilTemperatureF !== null &&
+        soilTemperatureF >= task.soilMinF;
+
+      if (!alreadyCreated && (dueByDate || dueBySoil) && !taskExists) {
+        newTodos.push({ id: crypto.randomUUID(), text: taskTitle });
+        nextCreatedState[stateKey] = true;
+      } else if (!alreadyCreated && taskExists) {
+        nextCreatedState[stateKey] = true;
+      }
+    }
+  }
+
+  if (Object.keys(nextCreatedState).length !== Object.keys(createdState).length) {
+    writePlantAutoTaskState(nextCreatedState);
+  }
+
+  if (newTodos.length === 0) return existingTodos;
+  return [...existingTodos, ...newTodos];
+}
+
 function getFrostTarget(todayInput = new Date()): { label: string; targetDate: Date; daysUntil: number } {
   const today = startOfDay(todayInput);
   const year = today.getFullYear();
@@ -694,8 +858,16 @@ export default function App() {
   );
   const [soilPhInput, setSoilPhInput] = useState('');
   const [plantTypes, setPlantTypes] = useState<PlantType[]>(() => readPlantTypes());
-  const [newPlantName, setNewPlantName] = useState('');
   const [sheetPlantTypeId, setSheetPlantTypeId] = useState('');
+  const [plantSheet, setPlantSheet] = useState<{ mode: 'add' } | { mode: 'edit'; plant: PlantType } | null>(null);
+  const [plantSheetName, setPlantSheetName] = useState('');
+  const [plantSheetIndoorStartDays, setPlantSheetIndoorStartDays] = useState('');
+  const [plantSheetDirectSowDays, setPlantSheetDirectSowDays] = useState('');
+  const [plantSheetDirectSowTempF, setPlantSheetDirectSowTempF] = useState('');
+  const [plantSheetTransplantDays, setPlantSheetTransplantDays] = useState('');
+  const [plantSheetTransplantTempF, setPlantSheetTransplantTempF] = useState('');
+  const [plantSheetSuccessionIntervalDays, setPlantSheetSuccessionIntervalDays] = useState('');
+  const [plantSheetSuccessionCount, setPlantSheetSuccessionCount] = useState('');
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -731,9 +903,13 @@ export default function App() {
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
   );
+  const plantCalendarDefs = useMemo(
+    () => generatePlantCalendarDefs(plantTypes),
+    [plantTypes]
+  );
   const fullYearTasks = useMemo(
-    () => getFullYearTasks(calendarTaskDefs, currentDate),
-    [calendarTaskDefs, currentDate]
+    () => getFullYearTasks([...plantCalendarDefs, ...calendarTaskDefs], currentDate),
+    [plantCalendarDefs, calendarTaskDefs, currentDate]
   );
   const groupedFullYearTasks = useMemo(() => {
     const groups: { dateLabel: string; tasks: CalendarTask[] }[] = [];
@@ -752,14 +928,15 @@ export default function App() {
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
     setTodos((currentTodos) => {
-      const updated = createDueAutoTasks(currentTodos, soilReading, currentDate);
+      let updated = createDueAutoTasks(currentTodos, soilReading, currentDate);
+      updated = createDuePlantTasks(updated, plantTypes, soilReading, currentDate);
       if (updated !== currentTodos) {
         writeTodos(updated);
         return updated;
       }
       return currentTodos;
     });
-  }, [currentDate, soilReading]);
+  }, [currentDate, soilReading, plantTypes]);
 
   useEffect(() => {
     let timeoutId: number;
@@ -879,14 +1056,75 @@ export default function App() {
     setSoilPhInput('');
   };
 
-  const addPlantType = (event: FormEvent<HTMLFormElement>) => {
+  const openAddPlantSheet = () => {
+    setPlantSheetName('');
+    setPlantSheetIndoorStartDays('');
+    setPlantSheetDirectSowDays('');
+    setPlantSheetDirectSowTempF('');
+    setPlantSheetTransplantDays('');
+    setPlantSheetTransplantTempF('');
+    setPlantSheetSuccessionIntervalDays('');
+    setPlantSheetSuccessionCount('');
+    setPlantSheet({ mode: 'add' });
+  };
+
+  const openEditPlantSheet = (plant: PlantType) => {
+    setPlantSheetName(plant.name);
+    setPlantSheetIndoorStartDays(plant.indoorStartDays !== null ? String(plant.indoorStartDays) : '');
+    setPlantSheetDirectSowDays(plant.directSowDays !== null ? String(plant.directSowDays) : '');
+    setPlantSheetDirectSowTempF(plant.directSowTempF !== null ? String(plant.directSowTempF) : '');
+    setPlantSheetTransplantDays(plant.transplantDays !== null ? String(plant.transplantDays) : '');
+    setPlantSheetTransplantTempF(plant.transplantTempF !== null ? String(plant.transplantTempF) : '');
+    setPlantSheetSuccessionIntervalDays(plant.successionIntervalDays !== null ? String(plant.successionIntervalDays) : '');
+    setPlantSheetSuccessionCount(plant.successionCount !== null ? String(plant.successionCount) : '');
+    setPlantSheet({ mode: 'edit', plant });
+  };
+
+  const closePlantSheet = () => setPlantSheet(null);
+
+  const parseDaysField = (val: string): number | null => {
+    const n = parseInt(val, 10);
+    return val.trim() !== '' && !isNaN(n) ? n : null;
+  };
+
+  const parseTempField = (val: string): number | null => {
+    const n = parseFloat(val);
+    return val.trim() !== '' && !isNaN(n) ? n : null;
+  };
+
+  const handlePlantSheetSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const name = newPlantName.trim();
+    const name = plantSheetName.trim();
     if (!name) return;
-    const updated = [...plantTypes, { id: crypto.randomUUID(), name }];
+
+    const updatedPlant: PlantType = {
+      id: plantSheet?.mode === 'edit' ? (plantSheet as { mode: 'edit'; plant: PlantType }).plant.id : crypto.randomUUID(),
+      name,
+      indoorStartDays: parseDaysField(plantSheetIndoorStartDays),
+      directSowDays: parseDaysField(plantSheetDirectSowDays),
+      directSowTempF: parseTempField(plantSheetDirectSowTempF),
+      transplantDays: parseDaysField(plantSheetTransplantDays),
+      transplantTempF: parseTempField(plantSheetTransplantTempF),
+      successionIntervalDays: parseDaysField(plantSheetSuccessionIntervalDays),
+      successionCount: parseDaysField(plantSheetSuccessionCount),
+    };
+
+    let updated: PlantType[];
+    if (plantSheet?.mode === 'add') {
+      updated = [...plantTypes, updatedPlant];
+    } else {
+      updated = plantTypes.map((p) => p.id === updatedPlant.id ? updatedPlant : p);
+    }
     setPlantTypes(updated);
     writePlantTypes(updated);
-    setNewPlantName('');
+    closePlantSheet();
+  };
+
+  const deletePlant = (id: string) => {
+    const updated = plantTypes.filter((p) => p.id !== id);
+    setPlantTypes(updated);
+    writePlantTypes(updated);
+    closePlantSheet();
   };
 
   const completeTodo = (id: string) => {
@@ -1254,14 +1492,16 @@ export default function App() {
                         {task.def.soilMinF !== undefined ? ` OR Soil \u2265 ${task.def.soilMinF} F` : ''}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className="task-def-edit-btn"
-                      aria-label={`Edit ${task.def.description}`}
-                      onClick={() => openEditSheet(task.def)}
-                    >
-                      <PencilIcon />
-                    </button>
+                    {!task.def.readonly && (
+                      <button
+                        type="button"
+                        className="task-def-edit-btn"
+                        aria-label={`Edit ${task.def.description}`}
+                        onClick={() => openEditSheet(task.def)}
+                      >
+                        <PencilIcon />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1272,29 +1512,160 @@ export default function App() {
 
       {showPlants && (
         <section className="plants-card" aria-label="Plant types">
-          <form onSubmit={addPlantType} className="reminders-form">
-            <label htmlFor="plant-type-input" className="sr-only">
-              Add plant type
-            </label>
-            <input
-              id="plant-type-input"
-              type="text"
-              value={newPlantName}
-              onChange={(event) => setNewPlantName(event.target.value)}
-              placeholder="Add a plant type"
-              autoComplete="off"
-            />
-            <button type="submit" className="btn-primary">Add</button>
-          </form>
+          <div className="calendar-tab-header">
+            <span />
+            <button type="button" className="btn-primary calendar-add-btn" onClick={openAddPlantSheet}>
+              + Add New
+            </button>
+          </div>
           <ul className="reminders-list" aria-live="polite">
             {plantTypes.length === 0 && <li className="empty">No plant types yet.</li>}
             {plantTypes.map((pt) => (
-              <li key={pt.id} className="reminder-item">
+              <li key={pt.id} className="upcoming-item">
                 <span className="reminder-text">{pt.name}</span>
+                <button
+                  type="button"
+                  className="task-def-edit-btn"
+                  aria-label={`Edit ${pt.name}`}
+                  onClick={() => openEditPlantSheet(pt)}
+                >
+                  <PencilIcon />
+                </button>
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {plantSheet !== null && (
+        <>
+          <div className="bottom-sheet-overlay" onClick={closePlantSheet} />
+          <div className="bottom-sheet" role="dialog" aria-modal="true">
+            <h3 className="sheet-title">
+              {plantSheet.mode === 'add' ? 'New Plant Type' : 'Edit Plant Type'}
+            </h3>
+            <form onSubmit={handlePlantSheetSubmit} className="sheet-form">
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-name">Name</label>
+                <input
+                  id="plant-sheet-name"
+                  type="text"
+                  className="sheet-input"
+                  value={plantSheetName}
+                  onChange={(e) => setPlantSheetName(e.target.value)}
+                  placeholder="e.g. Tomatoes"
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-indoor">Start indoors (days from last frost)</label>
+                <input
+                  id="plant-sheet-indoor"
+                  type="number"
+                  inputMode="numeric"
+                  className="sheet-input"
+                  value={plantSheetIndoorStartDays}
+                  onChange={(e) => setPlantSheetIndoorStartDays(e.target.value)}
+                  placeholder="e.g. -49 (negative = before frost)"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-direct">Direct sow (days from last frost)</label>
+                <input
+                  id="plant-sheet-direct"
+                  type="number"
+                  inputMode="numeric"
+                  className="sheet-input"
+                  value={plantSheetDirectSowDays}
+                  onChange={(e) => setPlantSheetDirectSowDays(e.target.value)}
+                  placeholder="e.g. 7 (positive = after frost)"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-direct-temp">Direct sow min. soil temp (F, optional)</label>
+                <input
+                  id="plant-sheet-direct-temp"
+                  type="number"
+                  inputMode="decimal"
+                  step="1"
+                  className="sheet-input"
+                  value={plantSheetDirectSowTempF}
+                  onChange={(e) => setPlantSheetDirectSowTempF(e.target.value)}
+                  placeholder="e.g. 60"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-transplant">Transplant outdoors (days from last frost)</label>
+                <input
+                  id="plant-sheet-transplant"
+                  type="number"
+                  inputMode="numeric"
+                  className="sheet-input"
+                  value={plantSheetTransplantDays}
+                  onChange={(e) => setPlantSheetTransplantDays(e.target.value)}
+                  placeholder="e.g. 7"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-transplant-temp">Transplant min. soil temp (F, optional)</label>
+                <input
+                  id="plant-sheet-transplant-temp"
+                  type="number"
+                  inputMode="decimal"
+                  step="1"
+                  className="sheet-input"
+                  value={plantSheetTransplantTempF}
+                  onChange={(e) => setPlantSheetTransplantTempF(e.target.value)}
+                  placeholder="e.g. 60"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-succession-interval">Succession interval (days, optional)</label>
+                <input
+                  id="plant-sheet-succession-interval"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  className="sheet-input"
+                  value={plantSheetSuccessionIntervalDays}
+                  onChange={(e) => setPlantSheetSuccessionIntervalDays(e.target.value)}
+                  placeholder="e.g. 14"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-succession-count">Succession count (optional)</label>
+                <input
+                  id="plant-sheet-succession-count"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  className="sheet-input"
+                  value={plantSheetSuccessionCount}
+                  onChange={(e) => setPlantSheetSuccessionCount(e.target.value)}
+                  placeholder="e.g. 3"
+                />
+              </div>
+              <div className="sheet-actions">
+                {plantSheet.mode === 'edit' && (
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={() => deletePlant((plantSheet as { mode: 'edit'; plant: PlantType }).plant.id)}
+                  >
+                    Delete
+                  </button>
+                )}
+                <button type="button" className="btn-secondary" onClick={closePlantSheet}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  {plantSheet.mode === 'add' ? 'Add' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </>
       )}
 
       {taskDefSheet !== null && (
