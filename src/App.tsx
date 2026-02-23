@@ -447,45 +447,30 @@ function createDueAutoTasks(
   return [...existingTodos, ...newTodos];
 }
 
-function getUpcomingTasks(
-  soilReading: SoilTemperatureReading | null,
-  todayInput = new Date()
-): UpcomingTask[] {
-  const today = startOfDay(todayInput);
-  const seasonYear = getSeasonYear(today);
-  const soilTemperatureF = getSoilTemperatureF(soilReading);
 
-  const collectForSeason = (year: number): UpcomingTask[] => {
-    return AUTO_TASK_DEFINITIONS
-      .map((definition) => {
-        const { earliestDate, latestDate } = getTaskWindowForSeason(definition, year);
-        return {
-          key: definition.key,
-          plant: definition.plant,
-          task: definition.task,
-          dueDate: earliestDate,
-          latestDueDate: latestDate,
-          soilMinF: definition.soilMinF
-        };
-      })
-      .filter((task) => {
-        const dueByDate = task.dueDate <= today;
-        const dueBySoil =
-          task.soilMinF !== undefined &&
-          soilTemperatureF !== null &&
-          soilTemperatureF >= task.soilMinF;
-        return !(dueByDate || dueBySoil);
-      })
-      .sort((a, b) => {
-        const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
-        if (dateDiff !== 0) return dateDiff;
-        return a.plant.localeCompare(b.plant);
-      });
-  };
+function getFullYearTasks(todayInput = new Date()): UpcomingTask[] {
+  const year = startOfDay(todayInput).getFullYear();
+  const yearStart = new Date(year, 0, 1);
+  const yearEnd = new Date(year, 11, 31);
 
-  const thisSeason = collectForSeason(seasonYear);
-  if (thisSeason.length > 0) return thisSeason;
-  return collectForSeason(seasonYear + 1);
+  return AUTO_TASK_DEFINITIONS
+    .map((definition) => {
+      const { earliestDate, latestDate } = getTaskWindowForSeason(definition, year);
+      return {
+        key: definition.key,
+        plant: definition.plant,
+        task: definition.task,
+        dueDate: earliestDate,
+        latestDueDate: latestDate,
+        soilMinF: definition.soilMinF
+      };
+    })
+    .filter((task) => task.dueDate >= yearStart && task.dueDate <= yearEnd)
+    .sort((a, b) => {
+      const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
+      if (dateDiff !== 0) return dateDiff;
+      return a.plant.localeCompare(b.plant);
+    });
 }
 
 function getFrostTarget(todayInput = new Date()): { label: string; targetDate: Date; daysUntil: number } {
@@ -614,10 +599,6 @@ export default function App() {
   const location = useLocation();
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
-  const upcomingTasks = useMemo(
-    () => getUpcomingTasks(soilReading, currentDate),
-    [soilReading, currentDate]
-  );
   const nearestFridayLabel = useMemo(
     () => formatDate(moveToNearestFriday(currentDate)),
     [currentDate]
@@ -634,9 +615,10 @@ export default function App() {
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
   );
-  const groupedUpcomingTasks = useMemo(() => {
-    const groups: { dateLabel: string; tasks: typeof upcomingTasks }[] = [];
-    for (const task of upcomingTasks) {
+  const fullYearTasks = useMemo(() => getFullYearTasks(currentDate), [currentDate]);
+  const groupedFullYearTasks = useMemo(() => {
+    const groups: { dateLabel: string; tasks: typeof fullYearTasks }[] = [];
+    for (const task of fullYearTasks) {
       const label = formatDate(task.dueDate);
       const last = groups[groups.length - 1];
       if (last && last.dateLabel === label) {
@@ -646,7 +628,7 @@ export default function App() {
       }
     }
     return groups;
-  }, [upcomingTasks]);
+  }, [fullYearTasks]);
 
   useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
   useEffect(() => {
@@ -1021,7 +1003,7 @@ export default function App() {
 
       {showCalendar && (
         <section className="upcoming-card" aria-label="Upcoming tasks">
-          {groupedUpcomingTasks.map((group) => (
+          {groupedFullYearTasks.map((group) => (
             <div key={group.dateLabel} className="upcoming-group">
               <h2 className="upcoming-group-header">{group.dateLabel}</h2>
               <ul className="upcoming-list">
