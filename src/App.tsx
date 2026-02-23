@@ -26,7 +26,13 @@ const STORAGE_KEY = 'bodark.todos.v1';
 const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
 const SOIL_PH_KEY = 'bodark.soil-ph.v1';
+const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
 const REMINDERS_KEY = 'bodark.reminders.v1';
+const DEFAULT_PLANT_TYPE_NAMES = [
+  'Tomatoes', 'Peppers', 'Cucumbers', 'Squash', 'Beans', 'Cabbage',
+  'Broccoli', 'Kale', 'Winter Squash', 'Onions', 'Garlic', 'Carrots',
+  'Beets', 'Sweet Potatoes', 'Pole Beans'
+];
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
 const AVG_LAST_FROST_DAY = 25;
@@ -52,6 +58,7 @@ type CalendarTaskDef = {
   description: string;
   offsetDays: number;
   soilMinF?: number;
+  plantTypeId?: string;
 };
 type CalendarTask = {
   def: CalendarTaskDef;
@@ -64,6 +71,10 @@ type SoilTemperatureReading = {
 type SoilPhReading = {
   ph: number;
   recordedAt: string;
+};
+type PlantType = {
+  id: string;
+  name: string;
 };
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
@@ -342,6 +353,32 @@ function readSoilPhReading(): SoilPhReading | null {
 
 function writeSoilPhReading(reading: SoilPhReading): void {
   localStorage.setItem(SOIL_PH_KEY, JSON.stringify(reading));
+}
+
+function readPlantTypes(): PlantType[] {
+  try {
+    const raw = localStorage.getItem(PLANT_TYPES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const valid = parsed.filter(
+          (item): item is PlantType =>
+            !!item &&
+            typeof item === 'object' &&
+            typeof (item as PlantType).id === 'string' &&
+            typeof (item as PlantType).name === 'string'
+        );
+        if (valid.length > 0) return valid;
+      }
+    }
+  } catch { /* fall through */ }
+  const defaults = DEFAULT_PLANT_TYPE_NAMES.map((name) => ({ id: crypto.randomUUID(), name }));
+  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(defaults));
+  return defaults;
+}
+
+function writePlantTypes(types: PlantType[]): void {
+  localStorage.setItem(PLANT_TYPES_KEY, JSON.stringify(types));
 }
 
 function readAutoTaskState(): AutoTaskState {
@@ -631,6 +668,16 @@ function CalendarIcon() {
   );
 }
 
+function PlantIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21V10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M12 10C12 10 8 8 6 4c4 0 7 2.5 6 6z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M12 14C12 14 16 12 18 8c-4 0-7 2.5-6 6z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
@@ -646,6 +693,9 @@ export default function App() {
     readSoilPhReading()
   );
   const [soilPhInput, setSoilPhInput] = useState('');
+  const [plantTypes, setPlantTypes] = useState<PlantType[]>(() => readPlantTypes());
+  const [newPlantName, setNewPlantName] = useState('');
+  const [sheetPlantTypeId, setSheetPlantTypeId] = useState('');
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -673,9 +723,10 @@ export default function App() {
     [soilPhReading, currentDate]
   );
   const activePath = location.pathname === '/' ? '/dashboard' : location.pathname;
-  const showDashboard = activePath !== '/reminders' && activePath !== '/calendar';
+  const showDashboard = activePath !== '/reminders' && activePath !== '/calendar' && activePath !== '/plants';
   const showReminders = activePath === '/reminders';
   const showCalendar = activePath === '/calendar';
+  const showPlants = activePath === '/plants';
   const weekendWeather: WeekendSummary | null = useMemo(
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
@@ -828,6 +879,16 @@ export default function App() {
     setSoilPhInput('');
   };
 
+  const addPlantType = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newPlantName.trim();
+    if (!name) return;
+    const updated = [...plantTypes, { id: crypto.randomUUID(), name }];
+    setPlantTypes(updated);
+    writePlantTypes(updated);
+    setNewPlantName('');
+  };
+
   const completeTodo = (id: string) => {
     const updated = todos.filter((item) => item.id !== id);
     setTodos(updated);
@@ -840,6 +901,7 @@ export default function App() {
     setSheetOffsetAmount('0');
     setSheetOffsetDirection('before');
     setSheetSoilMinF('');
+    setSheetPlantTypeId('');
     setTaskDefSheet({ mode: 'add' });
   };
 
@@ -848,6 +910,7 @@ export default function App() {
     setSheetOffsetAmount(String(Math.abs(def.offsetDays)));
     setSheetOffsetDirection(def.offsetDays <= 0 ? 'before' : 'after');
     setSheetSoilMinF(def.soilMinF !== undefined ? String(def.soilMinF) : '');
+    setSheetPlantTypeId(def.plantTypeId ?? '');
     setTaskDefSheet({ mode: 'edit', def });
   };
 
@@ -864,13 +927,14 @@ export default function App() {
     const parsedSoil = soilRaw ? parseFloat(soilRaw) : undefined;
     const soilMinF = parsedSoil !== undefined && !isNaN(parsedSoil) ? parsedSoil : undefined;
 
+    const plantTypeId = sheetPlantTypeId || undefined;
     let updated: CalendarTaskDef[];
     if (taskDefSheet!.mode === 'add') {
-      updated = [...calendarTaskDefs, { id: crypto.randomUUID(), description, offsetDays, soilMinF }];
+      updated = [...calendarTaskDefs, { id: crypto.randomUUID(), description, offsetDays, soilMinF, plantTypeId }];
     } else {
       updated = calendarTaskDefs.map((d) =>
         d.id === (taskDefSheet as { mode: 'edit'; def: CalendarTaskDef }).def.id
-          ? { ...d, description, offsetDays, soilMinF }
+          ? { ...d, description, offsetDays, soilMinF, plantTypeId }
           : d
       );
     }
@@ -1206,6 +1270,33 @@ export default function App() {
         </section>
       )}
 
+      {showPlants && (
+        <section className="plants-card" aria-label="Plant types">
+          <form onSubmit={addPlantType} className="reminders-form">
+            <label htmlFor="plant-type-input" className="sr-only">
+              Add plant type
+            </label>
+            <input
+              id="plant-type-input"
+              type="text"
+              value={newPlantName}
+              onChange={(event) => setNewPlantName(event.target.value)}
+              placeholder="Add a plant type"
+              autoComplete="off"
+            />
+            <button type="submit" className="btn-primary">Add</button>
+          </form>
+          <ul className="reminders-list" aria-live="polite">
+            {plantTypes.length === 0 && <li className="empty">No plant types yet.</li>}
+            {plantTypes.map((pt) => (
+              <li key={pt.id} className="reminder-item">
+                <span className="reminder-text">{pt.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {taskDefSheet !== null && (
         <>
           <div className="bottom-sheet-overlay" onClick={closeSheet} />
@@ -1262,6 +1353,20 @@ export default function App() {
                   placeholder="e.g. 60"
                 />
               </div>
+              <div className="sheet-form-group">
+                <label htmlFor="sheet-plant-type">Plant type (optional)</label>
+                <select
+                  id="sheet-plant-type"
+                  className="sheet-input"
+                  value={sheetPlantTypeId}
+                  onChange={(e) => setSheetPlantTypeId(e.target.value)}
+                >
+                  <option value="">— None —</option>
+                  {plantTypes.map((pt) => (
+                    <option key={pt.id} value={pt.id}>{pt.name}</option>
+                  ))}
+                </select>
+              </div>
               <div className="sheet-actions">
                 {taskDefSheet.mode === 'edit' && (
                   <button
@@ -1297,6 +1402,10 @@ export default function App() {
           <NavLink to="/calendar" aria-label="Calendar tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
             <span className="app-nav-icon"><CalendarIcon /></span>
             <span className="app-nav-label">Calendar</span>
+          </NavLink>
+          <NavLink to="/plants" aria-label="Plants tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
+            <span className="app-nav-icon"><PlantIcon /></span>
+            <span className="app-nav-label">Plants</span>
           </NavLink>
         </nav>
       </div>
