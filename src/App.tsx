@@ -781,7 +781,8 @@ export default function App() {
         setSmartTasks(tasks);
         setSmartTasksLoading(false);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        console.error('[SmartTasks] Failed to generate tasks:', err);
         setSmartTasksError(true);
         setSmartTasksLoading(false);
       });
