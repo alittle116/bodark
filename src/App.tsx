@@ -30,21 +30,21 @@ const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
 const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const REMINDERS_KEY = 'bodark.reminders.v1';
 const DEFAULT_PLANT_TYPES: PlantType[] = [
-  { id: 'default-tomatoes',       name: 'Tomatoes',       indoorStartDays: -49, directSowDays: null, directSowTempF: null, transplantDays: 7,   transplantTempF: 60,  successionIntervalDays: null, successionCount: null },
-  { id: 'default-peppers',        name: 'Peppers',        indoorStartDays: -63, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null },
-  { id: 'default-cucumbers',      name: 'Cucumbers',      indoorStartDays: -21, directSowDays: 7,    directSowTempF: 65,  transplantDays: 7,   transplantTempF: null, successionIntervalDays: 14,   successionCount: 3    },
-  { id: 'default-squash',         name: 'Squash',         indoorStartDays: -14, directSowDays: 7,    directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-beans',          name: 'Beans',          indoorStartDays: null, directSowDays: 7,   directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 4    },
-  { id: 'default-cabbage',        name: 'Cabbage',        indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-broccoli',       name: 'Broccoli',       indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -21, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-kale',           name: 'Kale',           indoorStartDays: -42, directSowDays: -28,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-winter-squash',  name: 'Winter Squash',  indoorStartDays: -14, directSowDays: 14,   directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-onions',         name: 'Onions',         indoorStartDays: -56, directSowDays: -28,  directSowTempF: 45,  transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-garlic',         name: 'Garlic',         indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null },
-  { id: 'default-carrots',        name: 'Carrots',        indoorStartDays: null, directSowDays: -21,  directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 4    },
-  { id: 'default-beets',          name: 'Beets',          indoorStartDays: null, directSowDays: -21,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3    },
-  { id: 'default-sweet-potatoes', name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null },
-  { id: 'default-pole-beans',     name: 'Pole Beans',     indoorStartDays: null, directSowDays: 7,    directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 3    },
+  { id: 'default-tomatoes',       name: 'Tomatoes',       indoorStartDays: -49, directSowDays: null, directSowTempF: null, transplantDays: 7,   transplantTempF: 60,  successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-peppers',        name: 'Peppers',        indoorStartDays: -63, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-cucumbers',      name: 'Cucumbers',      indoorStartDays: -21, directSowDays: 7,    directSowTempF: 65,  transplantDays: 7,   transplantTempF: null, successionIntervalDays: 14,   successionCount: 3,   notes: null },
+  { id: 'default-squash',         name: 'Squash',         indoorStartDays: -14, directSowDays: 7,    directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-beans',          name: 'Beans',          indoorStartDays: null, directSowDays: 7,   directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 4,   notes: null },
+  { id: 'default-cabbage',        name: 'Cabbage',        indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-broccoli',       name: 'Broccoli',       indoorStartDays: -56, directSowDays: -21,  directSowTempF: null, transplantDays: -21, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-kale',           name: 'Kale',           indoorStartDays: -42, directSowDays: -28,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-winter-squash',  name: 'Winter Squash',  indoorStartDays: -14, directSowDays: 14,   directSowTempF: 65,  transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-onions',         name: 'Onions',         indoorStartDays: -56, directSowDays: -28,  directSowTempF: 45,  transplantDays: -14, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-garlic',         name: 'Garlic',         indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: null, transplantTempF: null, successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-carrots',        name: 'Carrots',        indoorStartDays: null, directSowDays: -21,  directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 4,   notes: null },
+  { id: 'default-beets',          name: 'Beets',          indoorStartDays: null, directSowDays: -21,  directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: null },
+  { id: 'default-sweet-potatoes', name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 14,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: null },
+  { id: 'default-pole-beans',     name: 'Pole Beans',     indoorStartDays: null, directSowDays: 7,    directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 14,   successionCount: 3,   notes: null },
 ];
 const APP_VERSION = __APP_VERSION__;
 const AVG_LAST_FROST_MONTH = 3;
@@ -96,6 +96,7 @@ type PlantType = {
   transplantTempF: number | null;
   successionIntervalDays: number | null;
   successionCount: number | null;
+  notes: string | null;
 };
 
 const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
@@ -398,6 +399,7 @@ function readPlantTypes(): PlantType[] {
             transplantTempF: null,
             successionIntervalDays: null,
             successionCount: null,
+            notes: null,
             ...(item as Partial<PlantType>),
             id: item.id as string,
             name: item.name as string,
@@ -868,6 +870,7 @@ export default function App() {
   const [plantSheetTransplantTempF, setPlantSheetTransplantTempF] = useState('');
   const [plantSheetSuccessionIntervalDays, setPlantSheetSuccessionIntervalDays] = useState('');
   const [plantSheetSuccessionCount, setPlantSheetSuccessionCount] = useState('');
+  const [plantSheetNotes, setPlantSheetNotes] = useState('');
   const [weatherData, setWeatherData] = useState<OpenMeteoWeather | null>(null);
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -1065,6 +1068,7 @@ export default function App() {
     setPlantSheetTransplantTempF('');
     setPlantSheetSuccessionIntervalDays('');
     setPlantSheetSuccessionCount('');
+    setPlantSheetNotes('');
     setPlantSheet({ mode: 'add' });
   };
 
@@ -1077,6 +1081,7 @@ export default function App() {
     setPlantSheetTransplantTempF(plant.transplantTempF !== null ? String(plant.transplantTempF) : '');
     setPlantSheetSuccessionIntervalDays(plant.successionIntervalDays !== null ? String(plant.successionIntervalDays) : '');
     setPlantSheetSuccessionCount(plant.successionCount !== null ? String(plant.successionCount) : '');
+    setPlantSheetNotes(plant.notes ?? '');
     setPlantSheet({ mode: 'edit', plant });
   };
 
@@ -1107,6 +1112,7 @@ export default function App() {
       transplantTempF: parseTempField(plantSheetTransplantTempF),
       successionIntervalDays: parseDaysField(plantSheetSuccessionIntervalDays),
       successionCount: parseDaysField(plantSheetSuccessionCount),
+      notes: plantSheetNotes.trim() || null,
     };
 
     let updated: PlantType[];
@@ -1644,6 +1650,17 @@ export default function App() {
                   value={plantSheetSuccessionCount}
                   onChange={(e) => setPlantSheetSuccessionCount(e.target.value)}
                   placeholder="e.g. 3"
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="plant-sheet-notes">Notes (optional)</label>
+                <textarea
+                  id="plant-sheet-notes"
+                  className="sheet-input"
+                  value={plantSheetNotes}
+                  onChange={(e) => setPlantSheetNotes(e.target.value)}
+                  placeholder="Any notes about this plant…"
+                  rows={3}
                 />
               </div>
               <div className="sheet-actions">
