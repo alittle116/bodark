@@ -568,6 +568,137 @@ h2 {
 }
 
 
+/* Calendar — add/edit task button and sheet */
+
+.calendar-tab-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.calendar-add-btn {
+  border-radius: 0.7rem;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem;
+  min-height: 0;
+}
+
+.task-def-edit-btn {
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.task-def-edit-btn:active {
+  opacity: 0.7;
+}
+
+/* Bottom sheet */
+
+.bottom-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+  z-index: 100;
+}
+
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 42rem;
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 1.5rem 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem);
+  z-index: 101;
+  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.3);
+}
+
+.sheet-title {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sheet-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheet-form-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sheet-form-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sheet-input {
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border);
+  padding: 0 0.9rem;
+  font-size: 16px;
+  background: var(--surface2);
+  color: var(--text);
+  width: 100%;
+}
+
+.sheet-input::placeholder {
+  color: var(--muted);
+}
+
+.sheet-offset-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.sheet-actions .btn-primary,
+.sheet-actions .btn-secondary,
+.sheet-actions .btn-danger {
+  flex: 1;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+  min-height: 3rem;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border: 1px solid transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+}
+
+.sheet-actions .btn-danger {
+  flex: 0.85;
+}
+
 .app-version-footer {
   margin: auto 0 0;
   font-size: 0.86rem;

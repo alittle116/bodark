@@ -46,13 +46,15 @@ type AutoTaskDefinition = {
 };
 
 type AutoTaskState = Record<string, true>;
-type UpcomingTask = {
-  key: string;
-  plant: string;
-  task: string;
-  dueDate: Date;
-  latestDueDate?: Date;
+type CalendarTaskDef = {
+  id: string;
+  description: string;
+  offsetDays: number;
   soilMinF?: number;
+};
+type CalendarTask = {
+  def: CalendarTaskDef;
+  dueDate: Date;
 };
 type SoilTemperatureReading = {
   temperatureF: number;
@@ -330,6 +332,40 @@ function writeAutoTaskState(state: AutoTaskState): void {
   localStorage.setItem(AUTO_TASKS_KEY, JSON.stringify(state));
 }
 
+const CALENDAR_TASKS_KEY = 'bodark.calendar-tasks.v1';
+
+function getDefaultCalendarTaskDefs(): CalendarTaskDef[] {
+  return AUTO_TASK_DEFINITIONS.map((def) => ({
+    id: def.key,
+    description: def.plant === 'General' ? def.task : `${def.plant}: ${def.task}`,
+    offsetDays: def.earliestOffsetDays,
+    soilMinF: def.soilMinF
+  }));
+}
+
+function readCalendarTaskDefs(): CalendarTaskDef[] {
+  try {
+    const raw = localStorage.getItem(CALENDAR_TASKS_KEY);
+    if (!raw) return getDefaultCalendarTaskDefs();
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed) || parsed.length === 0) return getDefaultCalendarTaskDefs();
+    return parsed.filter(
+      (item): item is CalendarTaskDef =>
+        typeof item === 'object' &&
+        item !== null &&
+        typeof (item as CalendarTaskDef).id === 'string' &&
+        typeof (item as CalendarTaskDef).description === 'string' &&
+        typeof (item as CalendarTaskDef).offsetDays === 'number'
+    );
+  } catch {
+    return getDefaultCalendarTaskDefs();
+  }
+}
+
+function writeCalendarTaskDefs(defs: CalendarTaskDef[]): void {
+  localStorage.setItem(CALENDAR_TASKS_KEY, JSON.stringify(defs));
+}
+
 function startOfDay(dateInput: Date): Date {
   return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
 }
@@ -448,28 +484,22 @@ function createDueAutoTasks(
 }
 
 
-function getFullYearTasks(todayInput = new Date()): UpcomingTask[] {
+function getFullYearTasks(defs: CalendarTaskDef[], todayInput = new Date()): CalendarTask[] {
   const year = startOfDay(todayInput).getFullYear();
   const yearStart = new Date(year, 0, 1);
   const yearEnd = new Date(year, 11, 31);
+  const lastFrost = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
 
-  return AUTO_TASK_DEFINITIONS
-    .map((definition) => {
-      const { earliestDate, latestDate } = getTaskWindowForSeason(definition, year);
-      return {
-        key: definition.key,
-        plant: definition.plant,
-        task: definition.task,
-        dueDate: earliestDate,
-        latestDueDate: latestDate,
-        soilMinF: definition.soilMinF
-      };
-    })
-    .filter((task) => task.dueDate >= yearStart && task.dueDate <= yearEnd)
+  return defs
+    .map((def) => ({
+      def,
+      dueDate: moveToNearestFriday(addDays(lastFrost, def.offsetDays))
+    }))
+    .filter((t) => t.dueDate >= yearStart && t.dueDate <= yearEnd)
     .sort((a, b) => {
       const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
       if (dateDiff !== 0) return dateDiff;
-      return a.plant.localeCompare(b.plant);
+      return a.def.description.localeCompare(b.def.description);
     });
 }
 
@@ -536,19 +566,12 @@ function formatWeatherNumber(value: number | null, suffix: string): string {
   return `${Math.round(value)}${suffix}`;
 }
 
-function formatUpcomingRule(task: UpcomingTask): string {
-  const earliest = formatDate(task.dueDate);
-  const latest = task.latestDueDate ? formatDate(task.latestDueDate) : null;
-  const dateRule = latest ? `${earliest} to ${latest}` : earliest;
-  const soilRule = task.soilMinF !== undefined ? ` OR Soil >= ${task.soilMinF} F` : '';
-  return dateRule + soilRule;
-}
-
-function formatUpcomingTitle(task: UpcomingTask): string {
-  if (task.plant === 'General') {
-    return `${GENERAL_AUTO_PREFIX}${task.task}`;
-  }
-  return `${PLANT_AUTO_PREFIX}${task.plant}: ${task.task}`;
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+      <path d="M15.232 5.232l3.536 3.536M9 13l6.5-6.5a2 2 0 0 1 2.828 2.828L11.828 15.828a2 2 0 0 1-1.414.586H8v-2.414A2 2 0 0 1 8.586 12.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 function HomeIcon() {
@@ -595,6 +618,12 @@ export default function App() {
   const [weatherCacheTime, setWeatherCacheTime] = useState<number | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
+  const [calendarTaskDefs, setCalendarTaskDefs] = useState<CalendarTaskDef[]>(() => readCalendarTaskDefs());
+  const [taskDefSheet, setTaskDefSheet] = useState<{ mode: 'add' } | { mode: 'edit'; def: CalendarTaskDef } | null>(null);
+  const [sheetDescription, setSheetDescription] = useState('');
+  const [sheetOffsetAmount, setSheetOffsetAmount] = useState('');
+  const [sheetOffsetDirection, setSheetOffsetDirection] = useState<'before' | 'after'>('before');
+  const [sheetSoilMinF, setSheetSoilMinF] = useState('');
 
   const location = useLocation();
 
@@ -615,9 +644,12 @@ export default function App() {
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
   );
-  const fullYearTasks = useMemo(() => getFullYearTasks(currentDate), [currentDate]);
+  const fullYearTasks = useMemo(
+    () => getFullYearTasks(calendarTaskDefs, currentDate),
+    [calendarTaskDefs, currentDate]
+  );
   const groupedFullYearTasks = useMemo(() => {
-    const groups: { dateLabel: string; tasks: typeof fullYearTasks }[] = [];
+    const groups: { dateLabel: string; tasks: CalendarTask[] }[] = [];
     for (const task of fullYearTasks) {
       const label = formatDate(task.dueDate);
       const last = groups[groups.length - 1];
@@ -751,6 +783,57 @@ export default function App() {
     writeTodos(updated);
   };
 
+
+  const openAddSheet = () => {
+    setSheetDescription('');
+    setSheetOffsetAmount('0');
+    setSheetOffsetDirection('before');
+    setSheetSoilMinF('');
+    setTaskDefSheet({ mode: 'add' });
+  };
+
+  const openEditSheet = (def: CalendarTaskDef) => {
+    setSheetDescription(def.description);
+    setSheetOffsetAmount(String(Math.abs(def.offsetDays)));
+    setSheetOffsetDirection(def.offsetDays <= 0 ? 'before' : 'after');
+    setSheetSoilMinF(def.soilMinF !== undefined ? String(def.soilMinF) : '');
+    setTaskDefSheet({ mode: 'edit', def });
+  };
+
+  const closeSheet = () => setTaskDefSheet(null);
+
+  const handleSheetSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const description = sheetDescription.trim();
+    if (!description) return;
+    const amount = parseInt(sheetOffsetAmount, 10);
+    if (isNaN(amount) || amount < 0) return;
+    const offsetDays = sheetOffsetDirection === 'before' ? -amount : amount;
+    const soilRaw = sheetSoilMinF.trim();
+    const parsedSoil = soilRaw ? parseFloat(soilRaw) : undefined;
+    const soilMinF = parsedSoil !== undefined && !isNaN(parsedSoil) ? parsedSoil : undefined;
+
+    let updated: CalendarTaskDef[];
+    if (taskDefSheet!.mode === 'add') {
+      updated = [...calendarTaskDefs, { id: crypto.randomUUID(), description, offsetDays, soilMinF }];
+    } else {
+      updated = calendarTaskDefs.map((d) =>
+        d.id === (taskDefSheet as { mode: 'edit'; def: CalendarTaskDef }).def.id
+          ? { ...d, description, offsetDays, soilMinF }
+          : d
+      );
+    }
+    setCalendarTaskDefs(updated);
+    writeCalendarTaskDefs(updated);
+    closeSheet();
+  };
+
+  const deleteTaskDef = (id: string) => {
+    const updated = calendarTaskDefs.filter((d) => d.id !== id);
+    setCalendarTaskDefs(updated);
+    writeCalendarTaskDefs(updated);
+    closeSheet();
+  };
 
   const promoteReminderToTodo = (id: string) => {
     const reminder = reminders.find((item) => item.id === id);
@@ -1002,23 +1085,121 @@ export default function App() {
       )}
 
       {showCalendar && (
-        <section className="upcoming-card" aria-label="Upcoming tasks">
+        <section className="upcoming-card" aria-label="Calendar tasks">
+          <div className="calendar-tab-header">
+            <span />
+            <button type="button" className="btn-primary calendar-add-btn" onClick={openAddSheet}>
+              + Add New
+            </button>
+          </div>
+          {groupedFullYearTasks.length === 0 && (
+            <p className="empty">No tasks for this year yet.</p>
+          )}
           {groupedFullYearTasks.map((group) => (
             <div key={group.dateLabel} className="upcoming-group">
               <h2 className="upcoming-group-header">{group.dateLabel}</h2>
               <ul className="upcoming-list">
                 {group.tasks.map((task) => (
-                  <li key={`${task.key}-${task.dueDate.toISOString()}`} className="upcoming-item">
+                  <li key={task.def.id} className="upcoming-item">
                     <div>
-                      <p className="upcoming-text">{formatUpcomingTitle(task)}</p>
-                      <p className="upcoming-rule">{formatUpcomingRule(task)}</p>
+                      <p className="upcoming-text">{task.def.description}</p>
+                      <p className="upcoming-rule">
+                        {formatDate(task.dueDate)}
+                        {task.def.soilMinF !== undefined ? ` OR Soil \u2265 ${task.def.soilMinF} F` : ''}
+                      </p>
                     </div>
+                    <button
+                      type="button"
+                      className="task-def-edit-btn"
+                      aria-label={`Edit ${task.def.description}`}
+                      onClick={() => openEditSheet(task.def)}
+                    >
+                      <PencilIcon />
+                    </button>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </section>
+      )}
+
+      {taskDefSheet !== null && (
+        <>
+          <div className="bottom-sheet-overlay" onClick={closeSheet} />
+          <div className="bottom-sheet" role="dialog" aria-modal="true">
+            <h3 className="sheet-title">
+              {taskDefSheet.mode === 'add' ? 'New Task' : 'Edit Task'}
+            </h3>
+            <form onSubmit={handleSheetSubmit} className="sheet-form">
+              <div className="sheet-form-group">
+                <label htmlFor="sheet-description">Description</label>
+                <input
+                  id="sheet-description"
+                  type="text"
+                  className="sheet-input"
+                  value={sheetDescription}
+                  onChange={(e) => setSheetDescription(e.target.value)}
+                  placeholder="e.g. Tomato: Start indoors"
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="sheet-form-group">
+                <label>Days relative to last frost</label>
+                <div className="sheet-offset-row">
+                  <input
+                    type="number"
+                    className="sheet-input"
+                    value={sheetOffsetAmount}
+                    onChange={(e) => setSheetOffsetAmount(e.target.value)}
+                    min="0"
+                    placeholder="0"
+                    inputMode="numeric"
+                  />
+                  <select
+                    className="sheet-input"
+                    value={sheetOffsetDirection}
+                    onChange={(e) => setSheetOffsetDirection(e.target.value as 'before' | 'after')}
+                  >
+                    <option value="before">days before</option>
+                    <option value="after">days after</option>
+                  </select>
+                </div>
+              </div>
+              <div className="sheet-form-group">
+                <label htmlFor="sheet-soil">Min. soil temp (F, optional)</label>
+                <input
+                  id="sheet-soil"
+                  type="number"
+                  inputMode="decimal"
+                  step="1"
+                  className="sheet-input"
+                  value={sheetSoilMinF}
+                  onChange={(e) => setSheetSoilMinF(e.target.value)}
+                  placeholder="e.g. 60"
+                />
+              </div>
+              <div className="sheet-actions">
+                {taskDefSheet.mode === 'edit' && (
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={() => deleteTaskDef((taskDefSheet as { mode: 'edit'; def: CalendarTaskDef }).def.id)}
+                  >
+                    Delete
+                  </button>
+                )}
+                <button type="button" className="btn-secondary" onClick={closeSheet}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  {taskDefSheet.mode === 'add' ? 'Add' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </>
       )}
 
       <div className="app-tabbar-shell">
