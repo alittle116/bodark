@@ -835,7 +835,7 @@ h2 {
   padding-bottom: 0.35rem;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 320px) {
   .quick-glance-grid {
     grid-template-columns: 1fr;
   }
