@@ -1323,7 +1323,6 @@ export default function App() {
           <div className="quick-glance-grid" aria-label="Quick glance data">
             <section className="card quick-card frost-card" aria-label="Frost countdown widget">
               <h2>Frost Countdown</h2>
-              <p className="count-label">{frost.label}</p>
               <p className="count-value">{Math.round(frost.daysUntil / 7)} weeks / {frost.daysUntil} days</p>
               <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
             </section>
