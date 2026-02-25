@@ -89,7 +89,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<OpenMeteoW
     hourly:
       'temperature_2m,precipitation_probability,precipitation,windspeed_10m,windgusts_10m',
     daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max',
-    forecast_days: '7',
+    forecast_days: '14',
     timezone: 'auto',
     temperature_unit: 'fahrenheit',
     wind_speed_unit: 'mph'
