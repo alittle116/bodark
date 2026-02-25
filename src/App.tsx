@@ -1708,7 +1708,6 @@ export default function App() {
               <input
                 id="plant-sheet-indoor"
                 type="number"
-                inputMode="numeric"
                 className="sheet-input"
                 value={plantSheetIndoorStartDays}
                 onChange={(e) => setPlantSheetIndoorStartDays(e.target.value)}
@@ -1720,7 +1719,6 @@ export default function App() {
               <input
                 id="plant-sheet-direct"
                 type="number"
-                inputMode="numeric"
                 className="sheet-input"
                 value={plantSheetDirectSowDays}
                 onChange={(e) => setPlantSheetDirectSowDays(e.target.value)}
@@ -1745,7 +1743,6 @@ export default function App() {
               <input
                 id="plant-sheet-transplant"
                 type="number"
-                inputMode="numeric"
                 className="sheet-input"
                 value={plantSheetTransplantDays}
                 onChange={(e) => setPlantSheetTransplantDays(e.target.value)}
