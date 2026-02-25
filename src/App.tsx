@@ -29,7 +29,7 @@ const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
 const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const PLANT_SEED_VERSION_KEY = 'bodark.plant-seed-version.v1';
-const PLANT_SEED_VERSION = 3;
+const PLANT_SEED_VERSION = 4;
 const REMINDERS_KEY = 'bodark.reminders.v1';
 
 // Seed data for import — upserted by name on startup when seed version changes.
@@ -52,6 +52,8 @@ const PLANT_SEED_DATA: PlantSeed[] = [
   { name: 'Spinach',        indoorStartDays: null, directSowDays: -28, directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Bolts quickly in heat — spring window is short. Fall planting (anchored to first fall frost) is often more productive. Keep soil consistently moist; clay retains moisture well for this crop." },
   { name: 'Lettuce',        indoorStartDays: -28,  directSowDays: -14, directSowTempF: 40,  transplantDays: -7,   transplantTempF: 45,  successionIntervalDays: 14,   successionCount: 4,   notes: "Can direct sow or start indoors. Succession planting is essential for continuous harvest. Shade or row cover extends season in summer heat. Loose-leaf varieties more bolt-resistant than head types." },
   { name: 'Escarole',       indoorStartDays: -28,  directSowDays: -14, directSowTempF: 40,  transplantDays: -7,   transplantTempF: 45,  successionIntervalDays: null, successionCount: null, notes: "More heat and cold tolerant than lettuce — better candidate for late-season growing. Flavor improves after light frost. Blanch heads by tying outer leaves over center 1–2 weeks before harvest to reduce bitterness." },
+  { name: 'Dill',           indoorStartDays: null, directSowDays: -7,  directSowTempF: 50,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Do not start indoors — taproot makes transplanting unreliable. Direct sow only. Self-seeds prolifically if allowed to flower; useful for attracting beneficial insects. Keep away from fennel but plant near tomatoes and brassicas." },
+  { name: 'Basil',          indoorStartDays: -42,  directSowDays: 14,  directSowTempF: 65,  transplantDays: 14,   transplantTempF: 65,  successionIntervalDays: 21,   successionCount: 2,   notes: "Very cold-sensitive — even a light frost will kill it. Do not rush transplant date. Pinch flowers regularly to extend harvest. Plant near tomatoes as a companion. Start indoors for earliest harvest." },
 ];
 
 const DEFAULT_PLANT_TYPES: PlantType[] = [
