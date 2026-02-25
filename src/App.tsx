@@ -1327,7 +1327,6 @@ export default function App() {
               <p className="target-date">Target date: {formatDate(frost.targetDate)}</p>
             </section>
 
-            <div className="soil-cards-row">
             <section className="card quick-card soil-card" aria-label="Soil temperature tracker">
               <h2>Soil Temperature</h2>
 
@@ -1387,7 +1386,6 @@ export default function App() {
                 <p className="empty">No soil pH yet.</p>
               )}
             </section>
-            </div>
           </div>
 
           <section className="card weather-card" aria-label="Weekend weather">

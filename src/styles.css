@@ -192,61 +192,41 @@ h2 {
 }
 
 .quick-glance-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
 
-.soil-cards-row {
-  display: flex;
-  gap: 0.5rem;
-  min-width: 0;
-  overflow: hidden;
+.frost-card {
+  grid-column: 1 / -1;
 }
 
-.soil-cards-row > .card {
-  flex: 1 1 0;
+.soil-card {
   min-width: 0;
-  padding: 0.5rem;
+  padding: 0.6rem;
 }
 
-.soil-cards-row .quick-card h2 {
+.soil-card h2 {
   font-size: 0.82rem;
   margin-bottom: 0.35rem;
 }
 
-.soil-cards-row .soil-form {
+.soil-card .soil-form {
   gap: 0.25rem;
   margin-bottom: 0.35rem;
 }
 
-.soil-cards-row .soil-form input {
+.soil-card .soil-form input {
   min-height: 1.9rem;
   padding: 0 0.35rem;
-  font-size: 0.85rem;
   border-radius: 0.5rem;
 }
 
-.soil-cards-row .soil-form button {
+.soil-card .soil-form button {
   min-height: 1.9rem;
   padding: 0 0.5rem;
   font-size: 0.8rem;
   border-radius: 0.5rem;
-}
-
-.soil-cards-row .soil-reading {
-  padding: 0.35rem 0.45rem;
-  border-radius: 0.5rem;
-}
-
-.soil-cards-row .soil-temp-value,
-.soil-cards-row .soil-ph-value {
-  font-size: 1rem;
-}
-
-.soil-cards-row .soil-meta {
-  font-size: 0.7rem;
-  margin-top: 0.1rem;
 }
 
 .quick-card {
@@ -856,8 +836,12 @@ h2 {
 }
 
 @media (max-width: 420px) {
-  .soil-cards-row {
-    flex-direction: column;
+  .quick-glance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .frost-card {
+    grid-column: 1;
   }
 }
 
