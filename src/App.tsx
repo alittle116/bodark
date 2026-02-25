@@ -1572,7 +1572,7 @@ export default function App() {
         </section>
       )}
 
-      {showPlants && (
+      {showPlants && plantSheet === null && (
         <section className="plants-card" aria-label="Plant types">
           <div className="calendar-tab-header">
             <span />
@@ -1679,146 +1679,148 @@ export default function App() {
         </>
       )}
 
-      {plantSheet !== null && (
-        <>
-          <div className="bottom-sheet-overlay" onClick={closePlantSheet} />
-          <div className="bottom-sheet" role="dialog" aria-modal="true">
-            <h3 className="sheet-title">
+      {showPlants && plantSheet !== null && (
+        <section className="plant-form-page" aria-label="Plant type form">
+          <div className="plant-form-header">
+            <button type="button" className="btn-secondary plant-form-back" onClick={closePlantSheet}>
+              ← Back
+            </button>
+            <h2 className="plant-form-title">
               {plantSheet.mode === 'add' ? 'New Plant Type' : 'Edit Plant Type'}
-            </h3>
-            <form onSubmit={handlePlantSheetSubmit} className="sheet-form">
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-name">Name</label>
-                <input
-                  id="plant-sheet-name"
-                  type="text"
-                  className="sheet-input"
-                  value={plantSheetName}
-                  onChange={(e) => setPlantSheetName(e.target.value)}
-                  placeholder="e.g. Tomatoes"
-                  required
-                  autoFocus
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-indoor">Start indoors (days from last frost)</label>
-                <input
-                  id="plant-sheet-indoor"
-                  type="number"
-                  inputMode="numeric"
-                  className="sheet-input"
-                  value={plantSheetIndoorStartDays}
-                  onChange={(e) => setPlantSheetIndoorStartDays(e.target.value)}
-                  placeholder="e.g. -49 (negative = before frost)"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-direct">Direct sow (days from last frost)</label>
-                <input
-                  id="plant-sheet-direct"
-                  type="number"
-                  inputMode="numeric"
-                  className="sheet-input"
-                  value={plantSheetDirectSowDays}
-                  onChange={(e) => setPlantSheetDirectSowDays(e.target.value)}
-                  placeholder="e.g. 7 (positive = after frost)"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-direct-temp">Direct sow min. soil temp (F, optional)</label>
-                <input
-                  id="plant-sheet-direct-temp"
-                  type="number"
-                  inputMode="decimal"
-                  step="1"
-                  className="sheet-input"
-                  value={plantSheetDirectSowTempF}
-                  onChange={(e) => setPlantSheetDirectSowTempF(e.target.value)}
-                  placeholder="e.g. 60"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-transplant">Transplant outdoors (days from last frost)</label>
-                <input
-                  id="plant-sheet-transplant"
-                  type="number"
-                  inputMode="numeric"
-                  className="sheet-input"
-                  value={plantSheetTransplantDays}
-                  onChange={(e) => setPlantSheetTransplantDays(e.target.value)}
-                  placeholder="e.g. 7"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-transplant-temp">Transplant min. soil temp (F, optional)</label>
-                <input
-                  id="plant-sheet-transplant-temp"
-                  type="number"
-                  inputMode="decimal"
-                  step="1"
-                  className="sheet-input"
-                  value={plantSheetTransplantTempF}
-                  onChange={(e) => setPlantSheetTransplantTempF(e.target.value)}
-                  placeholder="e.g. 60"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-succession-interval">Succession interval (days, optional)</label>
-                <input
-                  id="plant-sheet-succession-interval"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  className="sheet-input"
-                  value={plantSheetSuccessionIntervalDays}
-                  onChange={(e) => setPlantSheetSuccessionIntervalDays(e.target.value)}
-                  placeholder="e.g. 14"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-succession-count">Succession count (optional)</label>
-                <input
-                  id="plant-sheet-succession-count"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  className="sheet-input"
-                  value={plantSheetSuccessionCount}
-                  onChange={(e) => setPlantSheetSuccessionCount(e.target.value)}
-                  placeholder="e.g. 3"
-                />
-              </div>
-              <div className="sheet-form-group">
-                <label htmlFor="plant-sheet-notes">Notes (optional)</label>
-                <textarea
-                  id="plant-sheet-notes"
-                  className="sheet-input"
-                  value={plantSheetNotes}
-                  onChange={(e) => setPlantSheetNotes(e.target.value)}
-                  placeholder="Any notes about this plant…"
-                  rows={3}
-                />
-              </div>
-              <div className="sheet-actions">
-                {plantSheet.mode === 'edit' && (
-                  <button
-                    type="button"
-                    className="btn-danger"
-                    onClick={() => deletePlant((plantSheet as { mode: 'edit'; plant: PlantType }).plant.id)}
-                  >
-                    Delete
-                  </button>
-                )}
-                <button type="button" className="btn-secondary" onClick={closePlantSheet}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-primary">
-                  {plantSheet.mode === 'add' ? 'Add' : 'Save'}
-                </button>
-              </div>
-            </form>
+            </h2>
           </div>
-        </>
+          <form onSubmit={handlePlantSheetSubmit} className="sheet-form">
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-name">Name</label>
+              <input
+                id="plant-sheet-name"
+                type="text"
+                className="sheet-input"
+                value={plantSheetName}
+                onChange={(e) => setPlantSheetName(e.target.value)}
+                placeholder="e.g. Tomatoes"
+                required
+                autoFocus
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-indoor">Start indoors (days from last frost)</label>
+              <input
+                id="plant-sheet-indoor"
+                type="number"
+                inputMode="numeric"
+                className="sheet-input"
+                value={plantSheetIndoorStartDays}
+                onChange={(e) => setPlantSheetIndoorStartDays(e.target.value)}
+                placeholder="e.g. -49 (negative = before frost)"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-direct">Direct sow (days from last frost)</label>
+              <input
+                id="plant-sheet-direct"
+                type="number"
+                inputMode="numeric"
+                className="sheet-input"
+                value={plantSheetDirectSowDays}
+                onChange={(e) => setPlantSheetDirectSowDays(e.target.value)}
+                placeholder="e.g. 7 (positive = after frost)"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-direct-temp">Direct sow min. soil temp (F, optional)</label>
+              <input
+                id="plant-sheet-direct-temp"
+                type="number"
+                inputMode="decimal"
+                step="1"
+                className="sheet-input"
+                value={plantSheetDirectSowTempF}
+                onChange={(e) => setPlantSheetDirectSowTempF(e.target.value)}
+                placeholder="e.g. 60"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-transplant">Transplant outdoors (days from last frost)</label>
+              <input
+                id="plant-sheet-transplant"
+                type="number"
+                inputMode="numeric"
+                className="sheet-input"
+                value={plantSheetTransplantDays}
+                onChange={(e) => setPlantSheetTransplantDays(e.target.value)}
+                placeholder="e.g. 7"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-transplant-temp">Transplant min. soil temp (F, optional)</label>
+              <input
+                id="plant-sheet-transplant-temp"
+                type="number"
+                inputMode="decimal"
+                step="1"
+                className="sheet-input"
+                value={plantSheetTransplantTempF}
+                onChange={(e) => setPlantSheetTransplantTempF(e.target.value)}
+                placeholder="e.g. 60"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-succession-interval">Succession interval (days, optional)</label>
+              <input
+                id="plant-sheet-succession-interval"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                className="sheet-input"
+                value={plantSheetSuccessionIntervalDays}
+                onChange={(e) => setPlantSheetSuccessionIntervalDays(e.target.value)}
+                placeholder="e.g. 14"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-succession-count">Succession count (optional)</label>
+              <input
+                id="plant-sheet-succession-count"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                className="sheet-input"
+                value={plantSheetSuccessionCount}
+                onChange={(e) => setPlantSheetSuccessionCount(e.target.value)}
+                placeholder="e.g. 3"
+              />
+            </div>
+            <div className="sheet-form-group">
+              <label htmlFor="plant-sheet-notes">Notes (optional)</label>
+              <textarea
+                id="plant-sheet-notes"
+                className="sheet-input"
+                value={plantSheetNotes}
+                onChange={(e) => setPlantSheetNotes(e.target.value)}
+                placeholder="Any notes about this plant…"
+                rows={3}
+              />
+            </div>
+            <div className="sheet-actions">
+              {plantSheet.mode === 'edit' && (
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={() => deletePlant((plantSheet as { mode: 'edit'; plant: PlantType }).plant.id)}
+                >
+                  Delete
+                </button>
+              )}
+              <button type="button" className="btn-secondary" onClick={closePlantSheet}>
+                Cancel
+              </button>
+              <button type="submit" className="btn-primary">
+                {plantSheet.mode === 'add' ? 'Add' : 'Save'}
+              </button>
+            </div>
+          </form>
+        </section>
       )}
 
       {taskDefSheet !== null && (
