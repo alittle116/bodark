@@ -29,7 +29,7 @@ const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
 const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const PLANT_SEED_VERSION_KEY = 'bodark.plant-seed-version.v1';
-const PLANT_SEED_VERSION = 2;
+const PLANT_SEED_VERSION = 3;
 const REMINDERS_KEY = 'bodark.reminders.v1';
 
 // Seed data for import — upserted by name on startup when seed version changes.
@@ -49,6 +49,9 @@ const PLANT_SEED_DATA: PlantSeed[] = [
   { name: 'Beets',          indoorStartDays: null, directSowDays: -7,   directSowTempF: 45,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Each seed is actually a cluster — thin to 3–4 inches after germination. Both roots and greens are edible. Tolerates light frost well." },
   { name: 'Sweet Potatoes', indoorStartDays: null, directSowDays: null, directSowTempF: null, transplantDays: 21,  transplantTempF: 65,  successionIntervalDays: null, successionCount: null, notes: "Started from purchased slips. Soil temp is critical — planting in cold soil stunts growth significantly. Needs 90–120 days of warm weather; confirm your season length before committing a bed." },
   { name: 'Pole Beans',     indoorStartDays: null, directSowDays: 14,  directSowTempF: 60,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 2,   notes: "Install trellis or support before sowing to avoid disturbing roots later. Same soil temp sensitivity as bush beans. Inoculate with rhizobium if beans are new to the bed." },
+  { name: 'Spinach',        indoorStartDays: null, directSowDays: -28, directSowTempF: 40,  transplantDays: null, transplantTempF: null, successionIntervalDays: 21,   successionCount: 3,   notes: "Bolts quickly in heat — spring window is short. Fall planting (anchored to first fall frost) is often more productive. Keep soil consistently moist; clay retains moisture well for this crop." },
+  { name: 'Lettuce',        indoorStartDays: -28,  directSowDays: -14, directSowTempF: 40,  transplantDays: -7,   transplantTempF: 45,  successionIntervalDays: 14,   successionCount: 4,   notes: "Can direct sow or start indoors. Succession planting is essential for continuous harvest. Shade or row cover extends season in summer heat. Loose-leaf varieties more bolt-resistant than head types." },
+  { name: 'Escarole',       indoorStartDays: -28,  directSowDays: -14, directSowTempF: 40,  transplantDays: -7,   transplantTempF: 45,  successionIntervalDays: null, successionCount: null, notes: "More heat and cold tolerant than lettuce — better candidate for late-season growing. Flavor improves after light frost. Blanch heads by tying outer leaves over center 1–2 weeks before harvest to reduce bitterness." },
 ];
 
 const DEFAULT_PLANT_TYPES: PlantType[] = [
