@@ -619,6 +619,7 @@ function createDueAutoTasks(
   const seasonYear = getSeasonYear(today);
   const createdState = readAutoTaskState();
   const soilTemperatureF = getSoilTemperatureF(soilReading);
+  const nearestFriday = moveToNearestFriday(today);
 
   const newTodos: Todo[] = [];
   const nextCreatedState: AutoTaskState = { ...createdState };
@@ -632,7 +633,9 @@ function createDueAutoTasks(
     const taskExists = existingTodos.some(
       (todo) => stripTaskPrefix(todo.text) === normalizedTaskTitle
     );
-    const dueByDate = today >= earliestDate;
+    const isThisWeekendTask =
+      nearestFriday > today && earliestDate.getTime() === nearestFriday.getTime();
+    const dueByDate = today >= earliestDate || isThisWeekendTask;
     const dueBySoil =
       definition.soilMinF !== undefined &&
       soilTemperatureF !== null &&
@@ -659,17 +662,24 @@ function createDueAutoTasks(
 
 
 function getFullYearTasks(defs: CalendarTaskDef[], todayInput = new Date()): CalendarTask[] {
-  const year = startOfDay(todayInput).getFullYear();
+  const today = startOfDay(todayInput);
+  const year = today.getFullYear();
   const yearStart = new Date(year, 0, 1);
   const yearEnd = new Date(year, 11, 31);
   const lastFrost = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
+  const nearestFriday = moveToNearestFriday(today);
 
   return defs
     .map((def) => ({
       def,
       dueDate: moveToNearestFriday(addDays(lastFrost, def.offsetDays))
     }))
-    .filter((t) => t.dueDate >= yearStart && t.dueDate <= yearEnd)
+    .filter((t) => {
+      const inThisYear = t.dueDate >= yearStart && t.dueDate <= yearEnd;
+      const isThisWeekendTask =
+        nearestFriday > today && t.dueDate.getTime() === nearestFriday.getTime();
+      return inThisYear && !isThisWeekendTask;
+    })
     .sort((a, b) => {
       const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
       if (dateDiff !== 0) return dateDiff;
@@ -733,6 +743,7 @@ function createDuePlantTasks(
   const lastFrost = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
   const createdState = readPlantAutoTaskState();
   const soilTemperatureF = getSoilTemperatureF(soilReading);
+  const nearestFriday = moveToNearestFriday(today);
 
   const newTodos: Todo[] = [];
   const nextCreatedState: AutoTaskState = { ...createdState };
@@ -769,7 +780,10 @@ function createDuePlantTasks(
         (todo) => stripTaskPrefix(todo.text) === stripTaskPrefix(taskTitle)
       );
       const dueDate = addDays(lastFrost, task.offsetDays);
-      const dueByDate = today >= dueDate;
+      const dueDateFriday = moveToNearestFriday(dueDate);
+      const isThisWeekendTask =
+        nearestFriday > today && dueDateFriday.getTime() === nearestFriday.getTime();
+      const dueByDate = today >= dueDate || isThisWeekendTask;
       const dueBySoil =
         task.soilMinF !== undefined &&
         soilTemperatureF !== null &&
