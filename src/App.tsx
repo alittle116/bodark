@@ -31,6 +31,7 @@ const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const PLANT_SEED_VERSION_KEY = 'bodark.plant-seed-version.v1';
 const PLANT_SEED_VERSION = 4;
 const REMINDERS_KEY = 'bodark.reminders.v1';
+const NOTES_KEY = 'bodark.notes.v1';
 
 // Seed data for import — upserted by name on startup when seed version changes.
 // Field mapping from source JSON: direct_sow_temp → directSowTempF, transplant_temp → transplantTempF
@@ -325,6 +326,14 @@ const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
     earliestOffsetDays: -21
   },
 ];
+
+function readNotes(): string {
+  return localStorage.getItem(NOTES_KEY) ?? '';
+}
+
+function writeNotes(text: string): void {
+  localStorage.setItem(NOTES_KEY, text);
+}
 
 function readTodos(): Todo[] {
   try {
@@ -916,6 +925,16 @@ function PlantIcon() {
   );
 }
 
+function NotepadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M5 7H4M5 12H4M5 17H4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
@@ -954,6 +973,9 @@ export default function App() {
   const [sheetOffsetAmount, setSheetOffsetAmount] = useState('');
   const [sheetOffsetDirection, setSheetOffsetDirection] = useState<'before' | 'after'>('before');
   const [sheetSoilMinF, setSheetSoilMinF] = useState('');
+  const [notes, setNotes] = useState<string>(() => readNotes());
+  const [notesDraft, setNotesDraft] = useState('');
+  const [notesEditing, setNotesEditing] = useState(false);
 
   const location = useLocation();
 
@@ -971,10 +993,11 @@ export default function App() {
     [soilPhReading, currentDate]
   );
   const activePath = location.pathname === '/' ? '/dashboard' : location.pathname;
-  const showDashboard = activePath !== '/reminders' && activePath !== '/calendar' && activePath !== '/plants';
+  const showDashboard = activePath !== '/reminders' && activePath !== '/calendar' && activePath !== '/plants' && activePath !== '/notes';
   const showReminders = activePath === '/reminders';
   const showCalendar = activePath === '/calendar';
   const showPlants = activePath === '/plants';
+  const showNotes = activePath === '/notes';
   const weekendWeather: WeekendSummary | null = useMemo(
     () => (weatherData ? getWeekendSummary(weatherData, currentDate) : null),
     [weatherData, currentDate]
@@ -1208,6 +1231,19 @@ export default function App() {
     writePlantTypes(updated);
     closePlantSheet();
   };
+
+  const startEditingNotes = () => {
+    setNotesDraft(notes);
+    setNotesEditing(true);
+  };
+
+  const saveNotes = () => {
+    setNotes(notesDraft);
+    writeNotes(notesDraft);
+    setNotesEditing(false);
+  };
+
+  const cancelNotes = () => setNotesEditing(false);
 
   const completeTodo = (id: string) => {
     const updated = todos.filter((item) => item.id !== id);
@@ -1931,6 +1967,39 @@ export default function App() {
         </>
       )}
 
+      {showNotes && (
+        <section className="notes-section" aria-label="Garden notes">
+          {notesEditing ? (
+            <>
+              <textarea
+                className="notes-textarea"
+                value={notesDraft}
+                onChange={(event) => setNotesDraft(event.target.value)}
+                placeholder="Write your garden notes here..."
+                autoFocus
+              />
+              <div className="notes-actions">
+                <button type="button" className="btn-primary" onClick={saveNotes}>Save</button>
+                <button type="button" className="btn-secondary" onClick={cancelNotes}>Cancel</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="notes-view">
+                {notes ? (
+                  <p className="notes-text">{notes}</p>
+                ) : (
+                  <p className="empty">No notes yet. Tap Edit to start writing.</p>
+                )}
+              </div>
+              <div className="notes-actions">
+                <button type="button" className="btn-secondary notes-edit-btn" onClick={startEditingNotes}>Edit</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
       <div className="app-tabbar-shell">
         <nav className="app-nav" aria-label="Main sections">
           <NavLink to="/dashboard" aria-label="Dashboard tab" className={({ isActive }) => `app-nav-button ${isActive || activePath === '/dashboard' ? 'active' : ''}`}>
@@ -1948,6 +2017,10 @@ export default function App() {
           <NavLink to="/plants" aria-label="Plants tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
             <span className="app-nav-icon"><PlantIcon /></span>
             <span className="app-nav-label">Plants</span>
+          </NavLink>
+          <NavLink to="/notes" aria-label="Notes tab" className={({ isActive }) => `app-nav-button ${isActive ? 'active' : ''}`}>
+            <span className="app-nav-icon"><NotepadIcon /></span>
+            <span className="app-nav-label">Notes</span>
           </NavLink>
         </nav>
       </div>

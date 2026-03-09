@@ -95,7 +95,7 @@ body {
   pointer-events: auto;
   width: min(42rem, 100%);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.4rem;
   border-radius: 1rem;
   border: 1px solid var(--border);
@@ -123,7 +123,7 @@ body {
   justify-content: center;
   gap: 0.18rem;
   text-decoration: none;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 600;
   padding: 0.5rem 0.4rem;
   outline: none;
@@ -874,4 +874,57 @@ h2 {
   .app-shell {
     padding: 1.5rem;
   }
+}
+
+/* Notes */
+
+.notes-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.notes-view {
+  min-height: 8rem;
+}
+
+.notes-text {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 55vh;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  padding: 0.9rem;
+  font-size: 16px;
+  font-family: inherit;
+  line-height: 1.65;
+  background: var(--surface2);
+  color: var(--text);
+  resize: vertical;
+}
+
+.notes-textarea::placeholder {
+  color: var(--muted);
+}
+
+.notes-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.notes-actions button {
+  min-height: 3rem;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+  flex: 1;
+}
+
+.notes-edit-btn {
+  max-width: 8rem;
 }
