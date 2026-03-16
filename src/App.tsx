@@ -23,15 +23,16 @@ type Reminder = {
 };
 
 const STORAGE_KEY = 'bodark.todos.v1';
-const AUTO_TASKS_KEY = 'bodark.auto-tasks.v1';
 const SOIL_TEMP_KEY = 'bodark.soil-temp.v1';
 const SOIL_PH_KEY = 'bodark.soil-ph.v1';
 const PLANT_TYPES_KEY = 'bodark.plant-types.v1';
-const PLANT_AUTO_TASKS_KEY = 'bodark.plant-auto-tasks.v1';
 const PLANT_SEED_VERSION_KEY = 'bodark.plant-seed-version.v1';
 const PLANT_SEED_VERSION = 4;
 const REMINDERS_KEY = 'bodark.reminders.v1';
 const NOTES_KEY = 'bodark.notes.v1';
+const COMPLETED_CALENDAR_TASKS_KEY = 'bodark.completed-calendar-tasks.v1';
+const CALENDAR_SEED_VERSION_KEY = 'bodark.calendar-seed-version.v1';
+const CALENDAR_SEED_VERSION = 1;
 
 // Seed data for import — upserted by name on startup when seed version changes.
 // Field mapping from source JSON: direct_sow_temp → directSowTempF, transplant_temp → transplantTempF
@@ -81,19 +82,8 @@ const AVG_FIRST_FROST_MONTH = 9;
 const AVG_FIRST_FROST_DAY = 26;
 const FRIDAY_DAY_INDEX = 5;
 const MANUAL_PREFIX = '🛠 ';
-const PLANT_AUTO_PREFIX = '🌱 ';
-const GENERAL_AUTO_PREFIX = '⏰ ';
 
-type AutoTaskDefinition = {
-  key: string;
-  plant: string;
-  task: string;
-  earliestOffsetDays: number;
-  latestOffsetDays?: number;
-  soilMinF?: number;
-};
-
-type AutoTaskState = Record<string, true>;
+type CompletedCalendarTasks = Record<string, true>; // key = "${year}:${defId}"
 type CalendarTaskDef = {
   id: string;
   description: string;
@@ -127,206 +117,23 @@ type PlantType = {
   notes: string | null;
 };
 
-const AUTO_TASK_DEFINITIONS: AutoTaskDefinition[] = [
-  {
-    key: 'before-4w-lay-silage-tarps',
-    plant: 'General',
-    task: 'Lay silage tarps on new beds',
-    earliestOffsetDays: -28
-  },
-  {
-    key: 'before-3w-apply-compost',
-    plant: 'General',
-    task: 'Apply compost to uncovered beds',
-    earliestOffsetDays: -21
-  },
-  {
-    key: 'before-2w-install-trellises',
-    plant: 'General',
-    task: 'Install trellises (before planting)',
-    earliestOffsetDays: -14
-  },
-  {
-    key: 'before-1w-remove-tarps',
-    plant: 'General',
-    task: 'Remove tarps',
-    earliestOffsetDays: -7
-  },
-  {
-    key: 'before-1w-top-dress-compost',
-    plant: 'General',
-    task: 'Top-dress compost',
-    earliestOffsetDays: -7
-  },
-  {
-    key: 'tomato-start-indoors',
-    plant: 'Tomato',
-    task: 'Start indoors',
-    earliestOffsetDays: -49
-  },
-  {
-    key: 'tomato-transplant-outdoors',
-    plant: 'Tomato',
-    task: 'Transplant outdoors',
-    earliestOffsetDays: 7,
-    latestOffsetDays: 14,
-    soilMinF: 60
-  },
-  {
-    key: 'hot-peppers-start-indoors',
-    plant: 'Hot Peppers',
-    task: 'Start indoors',
-    earliestOffsetDays: -63
-  },
-  {
-    key: 'hot-peppers-transplant-outdoors',
-    plant: 'Hot Peppers',
-    task: 'Transplant outdoors',
-    earliestOffsetDays: 14,
-    soilMinF: 65
-  },
-  {
-    key: 'cucumbers-start-indoors',
-    plant: 'Cucumbers',
-    task: 'Start indoors',
-    earliestOffsetDays: -21,
-    latestOffsetDays: -14
-  },
-  {
-    key: 'cucumbers-transplant-outdoors',
-    plant: 'Cucumbers',
-    task: 'Transplant outdoors',
-    earliestOffsetDays: 7
-  },
-  {
-    key: 'cucumbers-direct-sow',
-    plant: 'Cucumbers',
-    task: 'Direct sow',
-    earliestOffsetDays: 7,
-    latestOffsetDays: 14,
-    soilMinF: 65
-  },
-  {
-    key: 'pole-beans-direct-sow',
-    plant: 'Pole Beans',
-    task: 'Direct sow',
-    earliestOffsetDays: 7,
-    latestOffsetDays: 14
-  },
-  {
-    key: 'saladbowl-lettuce-sow-indoors',
-    plant: 'Saladbowl Lettuce',
-    task: 'Sow indoors',
-    earliestOffsetDays: -28
-  },
-  {
-    key: 'saladbowl-lettuce-direct-sow',
-    plant: 'Saladbowl Lettuce',
-    task: 'Direct sow',
-    earliestOffsetDays: -28,
-    soilMinF: 40
-  },
-  {
-    key: 'escarole-sow-indoors',
-    plant: 'Escarole',
-    task: 'Sow indoors',
-    earliestOffsetDays: -35
-  },
-  {
-    key: 'escarole-transplant-outdoors',
-    plant: 'Escarole',
-    task: 'Transplant outdoors',
-    earliestOffsetDays: -14
-  },
-  {
-    key: 'escarole-direct-sow',
-    plant: 'Escarole',
-    task: 'Direct sow',
-    earliestOffsetDays: -21
-  },
-  {
-    key: 'carrots-direct-sow',
-    plant: 'Carrots',
-    task: 'Direct sow',
-    earliestOffsetDays: -21,
-    soilMinF: 45
-  },
-  {
-    key: 'bunching-onions-sow-indoors',
-    plant: 'Bunching Onions',
-    task: 'Sow indoors',
-    earliestOffsetDays: -56
-  },
-  {
-    key: 'bunching-onions-direct-sow',
-    plant: 'Bunching Onions',
-    task: 'Direct sow',
-    earliestOffsetDays: -28,
-    soilMinF: 45
-  },
-  {
-    key: 'spinach-direct-sow',
-    plant: 'Spinach',
-    task: 'Direct sow',
-    earliestOffsetDays: -42,
-    soilMinF: 40
-  },
-  {
-    key: 'sunflowers-direct-sow',
-    plant: 'Sunflowers',
-    task: 'Direct sow',
-    earliestOffsetDays: 7,
-    soilMinF: 55
-  },
-  {
-    key: 'zucchini-sow-indoors-optional',
-    plant: 'Zucchini',
-    task: 'Sow indoors (Optional)',
-    earliestOffsetDays: -14
-  },
-  {
-    key: 'zucchini-direct-sow',
-    plant: 'Zucchini',
-    task: 'Direct sow',
-    earliestOffsetDays: 7,
-    latestOffsetDays: 14,
-    soilMinF: 65
-  },
-  {
-    key: 'summer-squash-sow-indoors-optional',
-    plant: 'Summer Squash',
-    task: 'Sow indoors (Optional)',
-    earliestOffsetDays: -14
-  },
-  {
-    key: 'summer-squash-direct-sow',
-    plant: 'Summer Squash',
-    task: 'Direct sow',
-    earliestOffsetDays: 7,
-    latestOffsetDays: 14,
-    soilMinF: 65
-  },
-  {
-    key: 'cabbage-sow-indoors',
-    plant: 'Cabbage',
-    task: 'Sow indoors',
-    earliestOffsetDays: -56,
-    latestOffsetDays: -42
-  },
-  {
-    key: 'cabbage-transplant-outdoors',
-    plant: 'Cabbage',
-    task: 'Transplant outdoors',
-    earliestOffsetDays: -14
-  },
-  {
-    key: 'cabbage-direct-sow',
-    plant: 'Cabbage',
-    task: 'Direct sow',
-    earliestOffsetDays: -21
-  },
-];
-
+// IDs of plant-specific entries that were previously seeded from AUTO_TASK_DEFINITIONS.
+// These are removed during the calendar seed migration since plant tasks now come from the Plants tab.
+const CALENDAR_OLD_PLANT_IDS = new Set([
+  'tomato-start-indoors', 'tomato-transplant-outdoors',
+  'hot-peppers-start-indoors', 'hot-peppers-transplant-outdoors',
+  'cucumbers-start-indoors', 'cucumbers-transplant-outdoors', 'cucumbers-direct-sow',
+  'pole-beans-direct-sow',
+  'saladbowl-lettuce-sow-indoors', 'saladbowl-lettuce-direct-sow',
+  'escarole-sow-indoors', 'escarole-transplant-outdoors', 'escarole-direct-sow',
+  'carrots-direct-sow',
+  'bunching-onions-sow-indoors', 'bunching-onions-direct-sow',
+  'spinach-direct-sow',
+  'sunflowers-direct-sow',
+  'zucchini-sow-indoors-optional', 'zucchini-direct-sow',
+  'summer-squash-sow-indoors-optional', 'summer-squash-direct-sow',
+  'cabbage-sow-indoors', 'cabbage-transplant-outdoors', 'cabbage-direct-sow',
+]);
 function readNotes(): string {
   return localStorage.getItem(NOTES_KEY) ?? '';
 }
@@ -477,70 +284,81 @@ function applyPlantSeedIfNeeded(plants: PlantType[]): PlantType[] {
   }
 }
 
-function readPlantAutoTaskState(): AutoTaskState {
-  try {
-    const raw = localStorage.getItem(PLANT_AUTO_TASKS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as AutoTaskState;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    return parsed;
-  } catch {
-    return {};
-  }
-}
-
-function writePlantAutoTaskState(state: AutoTaskState): void {
-  localStorage.setItem(PLANT_AUTO_TASKS_KEY, JSON.stringify(state));
-}
-
-function readAutoTaskState(): AutoTaskState {
-  try {
-    const raw = localStorage.getItem(AUTO_TASKS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as AutoTaskState;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    return parsed;
-  } catch {
-    return {};
-  }
-}
-
-function writeAutoTaskState(state: AutoTaskState): void {
-  localStorage.setItem(AUTO_TASKS_KEY, JSON.stringify(state));
-}
-
 const CALENDAR_TASKS_KEY = 'bodark.calendar-tasks.v1';
 
-function getDefaultCalendarTaskDefs(): CalendarTaskDef[] {
-  return AUTO_TASK_DEFINITIONS.map((def) => ({
-    id: def.key,
-    description: def.plant === 'General' ? def.task : `${def.plant}: ${def.task}`,
-    offsetDays: def.earliestOffsetDays,
-    soilMinF: def.soilMinF
-  }));
+// Seed entries for the Calendar tab — general bed-prep tasks that recur every year.
+const CALENDAR_SEED_DEFS: CalendarTaskDef[] = [
+  { id: 'seed:lay-silage-tarps',    description: 'Lay silage tarps on new beds',       offsetDays: -28 },
+  { id: 'seed:apply-compost',       description: 'Apply compost to uncovered beds',     offsetDays: -21 },
+  { id: 'seed:install-trellises',   description: 'Install trellises (before planting)', offsetDays: -14 },
+  { id: 'seed:remove-tarps',        description: 'Remove tarps',                        offsetDays: -7  },
+  { id: 'seed:top-dress-compost',   description: 'Top-dress compost',                   offsetDays: -7  },
+];
+
+function applyCalendarSeedIfNeeded(defs: CalendarTaskDef[]): CalendarTaskDef[] {
+  try {
+    const storedVersion = parseInt(localStorage.getItem(CALENDAR_SEED_VERSION_KEY) ?? '0', 10);
+    if (storedVersion >= CALENDAR_SEED_VERSION) return defs;
+
+    // Remove plant-specific entries that came from the old getDefaultCalendarTaskDefs
+    let updated = defs.filter((d) => !CALENDAR_OLD_PLANT_IDS.has(d.id));
+
+    // Add any missing seed entries
+    for (const seed of CALENDAR_SEED_DEFS) {
+      if (!updated.some((d) => d.id === seed.id)) {
+        updated = [...updated, seed];
+      }
+    }
+
+    localStorage.setItem(CALENDAR_SEED_VERSION_KEY, String(CALENDAR_SEED_VERSION));
+    return updated;
+  } catch {
+    return defs;
+  }
 }
 
 function readCalendarTaskDefs(): CalendarTaskDef[] {
   try {
     const raw = localStorage.getItem(CALENDAR_TASKS_KEY);
-    if (!raw) return getDefaultCalendarTaskDefs();
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) return getDefaultCalendarTaskDefs();
-    return parsed.filter(
-      (item): item is CalendarTaskDef =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as CalendarTaskDef).id === 'string' &&
-        typeof (item as CalendarTaskDef).description === 'string' &&
-        typeof (item as CalendarTaskDef).offsetDays === 'number'
-    );
+    const parsedRaw = raw ? (JSON.parse(raw) as unknown) : null;
+    const existing: CalendarTaskDef[] = Array.isArray(parsedRaw)
+      ? (parsedRaw as unknown[]).filter(
+          (item): item is CalendarTaskDef =>
+            typeof item === 'object' &&
+            item !== null &&
+            typeof (item as CalendarTaskDef).id === 'string' &&
+            typeof (item as CalendarTaskDef).description === 'string' &&
+            typeof (item as CalendarTaskDef).offsetDays === 'number'
+        )
+      : [];
+    const seeded = applyCalendarSeedIfNeeded(existing);
+    if (seeded !== existing) writeCalendarTaskDefs(seeded);
+    return seeded;
   } catch {
-    return getDefaultCalendarTaskDefs();
+    const seeded = applyCalendarSeedIfNeeded([]);
+    if (seeded.length > 0) writeCalendarTaskDefs(seeded);
+    return seeded;
   }
 }
 
 function writeCalendarTaskDefs(defs: CalendarTaskDef[]): void {
   localStorage.setItem(CALENDAR_TASKS_KEY, JSON.stringify(defs));
+}
+
+function readCompletedCalendarTasks(): CompletedCalendarTasks {
+  try {
+    const raw = localStorage.getItem(COMPLETED_CALENDAR_TASKS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as CompletedCalendarTasks;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+function writeCompletedCalendarTasks(state: CompletedCalendarTasks): void {
+  localStorage.setItem(COMPLETED_CALENDAR_TASKS_KEY, JSON.stringify(state));
 }
 
 function startOfDay(dateInput: Date): Date {
@@ -570,103 +388,16 @@ function moveToNearestFriday(dateInput: Date): Date {
   return addDays(date, -backwardDays);
 }
 
-function getTaskDueDate(seasonYear: number, offsetDays: number): Date {
-  const lastFrostDate = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
-  const baseDate = addDays(lastFrostDate, offsetDays);
-  return moveToNearestFriday(baseDate);
-}
-
-function getTaskWindowForSeason(
-  definition: AutoTaskDefinition,
-  seasonYear: number
-): { earliestDate: Date; latestDate?: Date } {
-  const earliestDate = getTaskDueDate(seasonYear, definition.earliestOffsetDays);
-  const latestDate =
-    definition.latestOffsetDays !== undefined
-      ? getTaskDueDate(seasonYear, definition.latestOffsetDays)
-      : undefined;
-
-  if (!latestDate || latestDate.getTime() >= earliestDate.getTime()) {
-    return { earliestDate, latestDate };
-  }
-
-  return { earliestDate: latestDate, latestDate: earliestDate };
-}
-
-function formatTaskTitle(definition: AutoTaskDefinition): string {
-  if (definition.plant === 'General') {
-    return `${GENERAL_AUTO_PREFIX}${definition.task}`;
-  }
-  return `${PLANT_AUTO_PREFIX}${definition.plant}: ${definition.task}`;
-}
-
-function stripTaskPrefix(text: string): string {
-  return text.replace(/^[🛠🌱⏰]\s*/u, '');
+// Returns the current Friday if today is Friday, otherwise the next Friday. Never returns a past date.
+function getUpcomingFriday(todayInput: Date): Date {
+  const today = startOfDay(todayInput);
+  const day = today.getDay();
+  const daysUntilFriday = (FRIDAY_DAY_INDEX - day + 7) % 7;
+  return addDays(today, daysUntilFriday);
 }
 
 function ensurePrefixed(text: string, prefix: string): string {
   return text.startsWith(prefix) ? text : `${prefix}${text}`;
-}
-
-function getSoilTemperatureF(reading: SoilTemperatureReading | null): number | null {
-  if (!reading) return null;
-  return Number.isFinite(reading.temperatureF) ? reading.temperatureF : null;
-}
-
-function getSeasonYear(today: Date): number {
-  const currentYear = today.getFullYear();
-  const firstFrostThisYear = new Date(currentYear, AVG_FIRST_FROST_MONTH, AVG_FIRST_FROST_DAY);
-  return today >= firstFrostThisYear ? currentYear + 1 : currentYear;
-}
-
-function createDueAutoTasks(
-  existingTodos: Todo[],
-  soilReading: SoilTemperatureReading | null,
-  todayInput = new Date()
-): Todo[] {
-  const today = startOfDay(todayInput);
-  const seasonYear = getSeasonYear(today);
-  const createdState = readAutoTaskState();
-  const soilTemperatureF = getSoilTemperatureF(soilReading);
-  const nearestFriday = moveToNearestFriday(today);
-
-  const newTodos: Todo[] = [];
-  const nextCreatedState: AutoTaskState = { ...createdState };
-
-  for (const definition of AUTO_TASK_DEFINITIONS) {
-    const { earliestDate } = getTaskWindowForSeason(definition, seasonYear);
-    const stateKey = `${seasonYear}:${definition.key}`;
-    const alreadyCreated = createdState[stateKey] === true;
-    const taskTitle = formatTaskTitle(definition);
-    const normalizedTaskTitle = stripTaskPrefix(taskTitle);
-    const taskExists = existingTodos.some(
-      (todo) => stripTaskPrefix(todo.text) === normalizedTaskTitle
-    );
-    const isThisWeekendTask =
-      nearestFriday > today && earliestDate.getTime() === nearestFriday.getTime();
-    const dueByDate = today >= earliestDate || isThisWeekendTask;
-    const dueBySoil =
-      definition.soilMinF !== undefined &&
-      soilTemperatureF !== null &&
-      soilTemperatureF >= definition.soilMinF;
-
-    if (!alreadyCreated && (dueByDate || dueBySoil) && !taskExists) {
-      newTodos.push({
-        id: crypto.randomUUID(),
-        text: taskTitle
-      });
-      nextCreatedState[stateKey] = true;
-    } else if (!alreadyCreated && taskExists) {
-      nextCreatedState[stateKey] = true;
-    }
-  }
-
-  if (Object.keys(nextCreatedState).length !== Object.keys(createdState).length) {
-    writeAutoTaskState(nextCreatedState);
-  }
-
-  if (newTodos.length === 0) return existingTodos;
-  return [...existingTodos, ...newTodos];
 }
 
 
@@ -676,19 +407,13 @@ function getFullYearTasks(defs: CalendarTaskDef[], todayInput = new Date()): Cal
   const yearStart = new Date(year, 0, 1);
   const yearEnd = new Date(year, 11, 31);
   const lastFrost = new Date(year, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
-  const nearestFriday = moveToNearestFriday(today);
 
   return defs
     .map((def) => ({
       def,
       dueDate: moveToNearestFriday(addDays(lastFrost, def.offsetDays))
     }))
-    .filter((t) => {
-      const inThisYear = t.dueDate >= yearStart && t.dueDate <= yearEnd;
-      const isThisWeekendTask =
-        nearestFriday > today && t.dueDate.getTime() === nearestFriday.getTime();
-      return inThisYear && !isThisWeekendTask;
-    })
+    .filter((t) => t.dueDate >= yearStart && t.dueDate <= yearEnd)
     .sort((a, b) => {
       const dateDiff = a.dueDate.getTime() - b.dueDate.getTime();
       if (dateDiff !== 0) return dateDiff;
@@ -741,79 +466,6 @@ function generatePlantCalendarDefs(plantTypes: PlantType[]): CalendarTaskDef[] {
   return defs;
 }
 
-function createDuePlantTasks(
-  existingTodos: Todo[],
-  plantTypes: PlantType[],
-  soilReading: SoilTemperatureReading | null,
-  todayInput = new Date()
-): Todo[] {
-  const today = startOfDay(todayInput);
-  const seasonYear = getSeasonYear(today);
-  const lastFrost = new Date(seasonYear, AVG_LAST_FROST_MONTH, AVG_LAST_FROST_DAY);
-  const createdState = readPlantAutoTaskState();
-  const soilTemperatureF = getSoilTemperatureF(soilReading);
-  const nearestFriday = moveToNearestFriday(today);
-
-  const newTodos: Todo[] = [];
-  const nextCreatedState: AutoTaskState = { ...createdState };
-
-  for (const plant of plantTypes) {
-    const tasks: { key: string; label: string; offsetDays: number; soilMinF?: number }[] = [];
-
-    if (plant.indoorStartDays !== null) {
-      tasks.push({ key: 'indoor', label: 'Start Indoors', offsetDays: plant.indoorStartDays });
-    }
-    if (plant.transplantDays !== null) {
-      tasks.push({ key: 'transplant', label: 'Transplant Outdoors', offsetDays: plant.transplantDays, soilMinF: plant.transplantTempF ?? undefined });
-    }
-    if (plant.directSowDays !== null) {
-      if (plant.successionCount !== null && plant.successionIntervalDays !== null) {
-        for (let i = 0; i < plant.successionCount; i++) {
-          tasks.push({
-            key: `succession:${i}`,
-            label: `Succession Planting ${i + 1}/${plant.successionCount}`,
-            offsetDays: plant.directSowDays + i * plant.successionIntervalDays,
-            soilMinF: plant.directSowTempF ?? undefined,
-          });
-        }
-      } else {
-        tasks.push({ key: 'direct', label: 'Direct Sow', offsetDays: plant.directSowDays, soilMinF: plant.directSowTempF ?? undefined });
-      }
-    }
-
-    for (const task of tasks) {
-      const stateKey = `${seasonYear}:plant:${plant.id}:${task.key}`;
-      const alreadyCreated = createdState[stateKey] === true;
-      const taskTitle = `${PLANT_AUTO_PREFIX}${plant.name}: ${task.label}`;
-      const taskExists = existingTodos.some(
-        (todo) => stripTaskPrefix(todo.text) === stripTaskPrefix(taskTitle)
-      );
-      const dueDate = addDays(lastFrost, task.offsetDays);
-      const dueDateFriday = moveToNearestFriday(dueDate);
-      const isThisWeekendTask =
-        nearestFriday > today && dueDateFriday.getTime() === nearestFriday.getTime();
-      const dueByDate = today >= dueDate || isThisWeekendTask;
-      const dueBySoil =
-        task.soilMinF !== undefined &&
-        soilTemperatureF !== null &&
-        soilTemperatureF >= task.soilMinF;
-
-      if (!alreadyCreated && (dueByDate || dueBySoil) && !taskExists) {
-        newTodos.push({ id: crypto.randomUUID(), text: taskTitle });
-        nextCreatedState[stateKey] = true;
-      } else if (!alreadyCreated && taskExists) {
-        nextCreatedState[stateKey] = true;
-      }
-    }
-  }
-
-  if (Object.keys(nextCreatedState).length !== Object.keys(createdState).length) {
-    writePlantAutoTaskState(nextCreatedState);
-  }
-
-  if (newTodos.length === 0) return existingTodos;
-  return [...existingTodos, ...newTodos];
-}
 
 function getFrostTarget(todayInput = new Date()): { label: string; targetDate: Date; daysUntil: number } {
   const today = startOfDay(todayInput);
@@ -968,6 +620,7 @@ export default function App() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
   const [calendarTaskDefs, setCalendarTaskDefs] = useState<CalendarTaskDef[]>(() => readCalendarTaskDefs());
+  const [completedCalendarTasks, setCompletedCalendarTasks] = useState<CompletedCalendarTasks>(() => readCompletedCalendarTasks());
   const [taskDefSheet, setTaskDefSheet] = useState<{ mode: 'add' } | { mode: 'edit'; def: CalendarTaskDef } | null>(null);
   const [sheetDescription, setSheetDescription] = useState('');
   const [sheetOffsetAmount, setSheetOffsetAmount] = useState('');
@@ -980,10 +633,8 @@ export default function App() {
   const location = useLocation();
 
   const frost = useMemo(() => getFrostTarget(currentDate), [currentDate]);
-  const nearestFridayLabel = useMemo(
-    () => formatDate(moveToNearestFriday(currentDate)),
-    [currentDate]
-  );
+  const upcomingFriday = useMemo(() => getUpcomingFriday(currentDate), [currentDate]);
+  const nearestFridayLabel = useMemo(() => formatDate(upcomingFriday), [upcomingFriday]);
   const soilDaysAgo = useMemo(
     () => (soilReading ? getDaysAgo(soilReading.recordedAt, currentDate) : null),
     [soilReading, currentDate]
@@ -1024,18 +675,14 @@ export default function App() {
     return groups;
   }, [fullYearTasks]);
 
-  useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
-  useEffect(() => {
-    setTodos((currentTodos) => {
-      let updated = createDueAutoTasks(currentTodos, soilReading, currentDate);
-      updated = createDuePlantTasks(updated, plantTypes, soilReading, currentDate);
-      if (updated !== currentTodos) {
-        writeTodos(updated);
-        return updated;
-      }
-      return currentTodos;
+  const weekendCalendarTasks = useMemo(() => {
+    return fullYearTasks.filter((task) => {
+      const key = `${task.dueDate.getFullYear()}:${task.def.id}`;
+      return task.dueDate <= upcomingFriday && completedCalendarTasks[key] !== true;
     });
-  }, [currentDate, soilReading, plantTypes]);
+  }, [fullYearTasks, upcomingFriday, completedCalendarTasks]);
+
+  useEffect(() => onServiceWorkerUpdateReady(() => setUpdateReady(true)), []);
 
   useEffect(() => {
     let timeoutId: number;
@@ -1251,6 +898,12 @@ export default function App() {
     writeTodos(updated);
   };
 
+  const completeCalendarTaskItem = (task: CalendarTask) => {
+    const key = `${task.dueDate.getFullYear()}:${task.def.id}`;
+    const updated: CompletedCalendarTasks = { ...completedCalendarTasks, [key]: true };
+    setCompletedCalendarTasks(updated);
+    writeCompletedCalendarTasks(updated);
+  };
 
   const openAddSheet = () => {
     setSheetDescription('');
@@ -1509,7 +1162,20 @@ export default function App() {
             <h2>Weekend Tasks for {nearestFridayLabel}</h2>
 
             <ul className="todo-list" aria-live="polite">
-              {todos.length === 0 && <li className="empty">No tasks yet.</li>}
+              {weekendCalendarTasks.length === 0 && todos.length === 0 && (
+                <li className="empty">No tasks yet.</li>
+              )}
+              {weekendCalendarTasks.map((task) => (
+                <li key={task.def.id} className="todo-item">
+                  <button
+                    type="button"
+                    className="todo-toggle"
+                    onClick={() => completeCalendarTaskItem(task)}
+                  >
+                    <span>{task.def.description}</span>
+                  </button>
+                </li>
+              ))}
               {todos.map((todo) => (
                 <li
                   key={todo.id}
@@ -1541,7 +1207,6 @@ export default function App() {
                 </li>
               ))}
             </ul>
-
 
           </section>
 
