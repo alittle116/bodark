@@ -1,4 +1,4 @@
-import { FormEvent, PointerEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { activateServiceWorkerUpdate, onServiceWorkerUpdateReady } from './swUpdate';
 import {
@@ -16,6 +16,7 @@ import {
 type Todo = {
   id: string;
   text: string;
+  createdAt?: number;
 };
 type Reminder = {
   id: string;
@@ -591,7 +592,6 @@ export default function App() {
   const [todos, setTodos] = useState<Todo[]>(() => readTodos());
   const [reminders, setReminders] = useState<Reminder[]>(() => readReminders());
   const [newReminder, setNewReminder] = useState('');
-  const [draggingId, setDraggingId] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
   const [currentDate, setCurrentDate] = useState<Date>(() => startOfDay(new Date()));
   const [soilReading, setSoilReading] = useState<SoilTemperatureReading | null>(() =>
@@ -971,38 +971,12 @@ export default function App() {
       ...todos,
       {
         id: crypto.randomUUID(),
-        text: ensurePrefixed(reminder.text, MANUAL_PREFIX)
+        text: ensurePrefixed(reminder.text, MANUAL_PREFIX),
+        createdAt: Date.now()
       }
     ];
     setTodos(updatedTodos);
     writeTodos(updatedTodos);
-  };
-
-  const moveTodo = (fromId: string, toId: string) => {
-    if (fromId === toId) return;
-
-    const fromIndex = todos.findIndex((todo) => todo.id === fromId);
-    const toIndex = todos.findIndex((todo) => todo.id === toId);
-    if (fromIndex < 0 || toIndex < 0) return;
-
-    const reordered = [...todos];
-    const [moved] = reordered.splice(fromIndex, 1);
-    reordered.splice(toIndex, 0, moved);
-
-    setTodos(reordered);
-    writeTodos(reordered);
-  };
-
-  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (!draggingId) return;
-
-    const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
-    const todoItem = target?.closest<HTMLElement>('[data-todo-id]');
-    const hoverId = todoItem?.dataset.todoId;
-
-    if (hoverId && hoverId !== draggingId) {
-      moveTodo(draggingId, hoverId);
-    }
   };
 
   return (
@@ -1165,38 +1139,21 @@ export default function App() {
               {weekendCalendarTasks.length === 0 && todos.length === 0 && (
                 <li className="empty">No tasks yet.</li>
               )}
-              {weekendCalendarTasks.map((task) => (
-                <li key={task.def.id} className="todo-item">
-                  <button
-                    type="button"
-                    className="todo-toggle"
-                    onClick={() => completeCalendarTaskItem(task)}
-                  >
-                    <span>{task.def.description}</span>
-                  </button>
-                </li>
-              ))}
+              {[...weekendCalendarTasks]
+                .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())
+                .map((task) => (
+                  <li key={task.def.id} className="todo-item">
+                    <button
+                      type="button"
+                      className="todo-toggle"
+                      onClick={() => completeCalendarTaskItem(task)}
+                    >
+                      <span>🌱 {task.def.description}</span>
+                    </button>
+                  </li>
+                ))}
               {todos.map((todo) => (
-                <li
-                  key={todo.id}
-                  data-todo-id={todo.id}
-                  className={`todo-item ${draggingId === todo.id ? 'dragging' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="drag-handle"
-                    aria-label={`Drag to reorder ${todo.text}`}
-                    onPointerDown={(event) => {
-                      event.currentTarget.setPointerCapture(event.pointerId);
-                      setDraggingId(todo.id);
-                    }}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={() => setDraggingId(null)}
-                    onPointerCancel={() => setDraggingId(null)}
-                  >
-                    ≡
-                  </button>
-
+                <li key={todo.id} className="todo-item">
                   <button
                     type="button"
                     className="todo-toggle"
