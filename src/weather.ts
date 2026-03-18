@@ -169,7 +169,7 @@ function toDateKey(date: Date): string {
 function getUpcomingSaturday(now: Date): Date {
   const today = startOfDay(now);
   const saturdayDay = 6;
-  const deltaDays = (saturdayDay - today.getDay() + 7) % 7;
+  const deltaDays = (saturdayDay - today.getDay() + 7) % 7 || 7;
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + deltaDays);
 }
 
