@@ -194,7 +194,7 @@ h2 {
 .quick-glance-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 10px;
 }
 
 .frost-card {
@@ -203,30 +203,16 @@ h2 {
 
 .soil-card {
   min-width: 0;
-  padding: 0.6rem;
+  padding: 14px;
 }
 
 .soil-card h2 {
-  font-size: 0.82rem;
-  margin-bottom: 0.35rem;
-}
-
-.soil-card .soil-form {
-  gap: 0.25rem;
-  margin-bottom: 0.35rem;
-}
-
-.soil-card .soil-form input {
-  min-height: 1.9rem;
-  padding: 0 0.35rem;
-  border-radius: 0.5rem;
-}
-
-.soil-card .soil-form button {
-  min-height: 1.9rem;
-  padding: 0 0.5rem;
-  font-size: 0.8rem;
-  border-radius: 0.5rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #6b8472;
+  margin-bottom: 0;
 }
 
 .quick-card {
@@ -286,8 +272,9 @@ h2 {
 
 
 .quick-card .soil-form {
-  gap: 0.35rem;
-  margin-bottom: 0.45rem;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 0;
 }
 
 .reminders-form input,
@@ -311,10 +298,13 @@ h2 {
 
 
 .quick-card .soil-form input {
-  min-height: 2.2rem;
-  border-radius: 0.65rem;
-  padding: 0 0.55rem;
-  font-size: 16px;
+  height: 30px;
+  min-height: unset;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid rgba(31, 63, 38, 0.1);
+  background: #f5f7f2;
 }
 
 .btn-primary,
@@ -349,10 +339,12 @@ h2 {
 
 .quick-card .soil-form button {
   flex-shrink: 0;
-  min-height: 2.2rem;
-  padding: 0.75rem;
-  border-radius: 0.65rem;
-  font-size: 0.95rem;
+  height: 30px;
+  min-height: unset;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .soil-reading {
@@ -360,63 +352,6 @@ h2 {
   padding: 0.75rem;
 }
 
-.weather-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.weather-header h2 {
-  margin-bottom: 0;
-}
-
-.weather-refresh {
-  min-height: 2.75rem;
-  border-radius: 0.7rem;
-}
-
-.weather-days {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.weather-day {
-  border-radius: 0.85rem;
-  padding: 0.7rem 0.8rem;
-}
-
-.weather-day-title {
-  margin: 0;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.weather-day-title span {
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.weather-day-metrics {
-  margin: 0.2rem 0 0;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.weather-suggestion {
-  margin: 0.75rem 0 0;
-  color: var(--text);
-}
-
-.weather-status,
-.weather-updated {
-  margin: 0.55rem 0 0;
-  color: var(--muted);
-  font-weight: 400;
-}
 
 .quick-card .soil-reading {
   padding: 0.55rem;
@@ -433,7 +368,11 @@ h2 {
 
 .quick-card .soil-temp-value,
 .quick-card .soil-ph-value {
-  font-size: 1.2rem;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1;
+  margin-top: 4px;
 }
 
 .soil-meta {
@@ -443,8 +382,9 @@ h2 {
 }
 
 .quick-card .soil-meta {
-  margin-top: 0.2rem;
-  font-size: 0.76rem;
+  font-size: 11px;
+  color: #8a9d90;
+  margin-top: 4px;
   font-weight: 400;
 }
 
