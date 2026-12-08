@@ -1,56 +1,45 @@
-# Bodark App — Claude Context
+# Bodark Farm: Claude context
 
-## Source of Truth
+## Source of truth
 
-**`origin/main` is always the authoritative version of the app.**
+`origin/main` is the deployed version. Run `git fetch origin && git log --oneline origin/main -10` before changing anything, and work on a branch off it.
 
-Before making any changes, always run:
-```
-git fetch origin
-git log --oneline origin/main -10
-```
-The local branch in a worktree may be many commits behind `origin/main`. Never assume the worktree's base reflects what is deployed or what the user sees.
+## Design
 
-## Deploying Changes
+The UI follows the Figma file "Bodark Farm App" (seed packet direction: white page, crimped packet tops with a single ink outline, serif italic sentence-case labels, hedge-apple mark, cobalt only for buttons and links, chartreuse as a spot color). Tokens are CSS variables at the top of `src/styles.css`. Brand rules: no em dashes, plain language, sentence case, square corners, hairlines.
 
-Always apply changes on top of `origin/main`:
-1. Fetch and inspect `origin/main` first
-2. Apply edits directly to the main branch working tree (`/Users/alittle116/Documents/Bodark App/src/`)
-3. Build to verify: `npm run build`
-4. Commit and push: `git push origin main`
+## Structure
 
-Do **not** try to merge or cherry-pick from a worktree branch onto main — the bases will have diverged and conflicts will occur.
+React + Vite + TypeScript PWA with a small hash router (`src/lib/useHashRoute.ts`). No router library.
 
-## App Structure
-
-Single-file React + TypeScript PWA (`src/App.tsx`) built with Vite.
-
-**5 nav tabs (in order):**
-| Tab | Route | Description |
+| Tab | Route | Notes |
 |---|---|---|
-| Dashboard | `/dashboard` | Frost countdown, soil temp, soil pH, weekend weather, weekend tasks, AI suggestions |
-| Reminders | `/reminders` | Backlog of reminders that can be promoted to tasks |
-| Calendar | `/calendar` | Full-year task calendar driven by plant data + custom task definitions |
-| Plants | `/plants` | CRUD list of plant types; each plant drives calendar entries and auto-tasks |
-| Notes | `/notes` | Free-form garden notes, view/edit mode, persisted to localStorage |
+| Dashboard | `#/dashboard` | Frost card with season ruler, soil temp and pH, this weekend's tasks (swipe for Done or Delete) |
+| Reminders | `#/reminders` | Ad hoc to-dos; Start moves one to this weekend |
+| Calendar | `#/calendar` | Scheduled tasks by weekend; `#/calendar/yearly` lists yearly tasks, `#/calendar/yearly/new` and `/:id` edit one |
+| Plants | `#/plants` | Plant list; detail, add, and edit open as slide-up panels |
+| Notes | `#/notes` | Plain notepad with edit, save, cancel |
 
-## Key localStorage Keys
+## Scheduling model
+
+- Plant timing is stored as days from average last frost (`src/lib/plants.ts`); the UI edits it in weeks.
+- Yearly tasks (`src/lib/tasks.ts`) are weeks before or after the average last or first frost, with an optional follow-up (name plus weeks later). Follow-ups are measured from when the task is marked done, or from its scheduled date if it has not been done.
+- Tasks land on the nearest Friday and show for the whole weekend. A task up to two weeks late rolls into this weekend; older ones drop off.
+- Frost dates live in `src/lib/dates.ts`.
+
+## localStorage keys
 
 | Key | Purpose |
 |---|---|
-| `bodark.todos.v1` | Weekend tasks list |
-| `bodark.reminders.v1` | Reminders backlog |
-| `bodark.plant-types.v1` | User's plant library |
-| `bodark.plant-seed-version.v1` | Tracks which seed data version has been applied |
-| `bodark.plant-auto-tasks.v1` | Tracks which plant-driven tasks have been auto-created |
-| `bodark.auto-tasks.v1` | Tracks which general auto-tasks have been created |
-| `bodark.calendar-tasks.v1` | Custom calendar task definitions |
-| `bodark.soil-temp.v1` | Last soil temperature reading |
-| `bodark.soil-ph.v1` | Last soil pH reading |
-| `bodark.notes.v1` | Free-form garden notes text |
-| `bodark.weather-cache.v1` | Cached weather data |
-| `bodark.dismissed-smart-tasks.*` | Dismissed AI suggestions per Friday key |
+| `bodark.todos.v1` | Manual weekend tasks |
+| `bodark.reminders.v1` | Reminders |
+| `bodark.plant-types.v1` | Plant library (seed version in `bodark.plant-seed-version.v1`) |
+| `bodark.yearly-tasks.v1` | Yearly tasks (converted from `bodark.calendar-tasks.v1` on first run) |
+| `bodark.completed-calendar-tasks.v1` | Done items, key `${year}:${itemId}`, value is the ISO time done |
+| `bodark.skipped-calendar-tasks.v1` | Items deleted for the year |
+| `bodark.soil-temp.v1`, `bodark.soil-ph.v1` | Latest soil readings |
+| `bodark.notes.v1`, `bodark.notes-edited.v1` | Notes text and last edited time |
 
-## Branch History (for reference only)
+## Deploying
 
-Past worktree branches are in `.claude/worktrees/`. They represent earlier sessions and may be significantly behind `origin/main`. Do not use them as a reference for current app state — always use `origin/main`.
+Push to `main`; `.github/workflows/deploy.yml` builds and publishes to GitHub Pages at `/bodark/`.

@@ -1,5 +1,9 @@
-const CACHE_NAME = 'bodark-app-v3';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'bodark-app-v4';
+// Paths are relative to the service worker's scope so the app works from a GitHub Pages subpath.
+const SCOPE = self.registration.scope;
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'].map(
+  (path) => new URL(path, SCOPE).toString()
+);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -30,7 +34,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cachedDocument = await caches.match(request);
-          return cachedDocument || caches.match('/index.html');
+          return cachedDocument || caches.match(new URL('./index.html', SCOPE).toString());
         })
     );
     return;
